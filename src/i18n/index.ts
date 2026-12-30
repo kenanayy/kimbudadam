@@ -9,20 +9,22 @@ export type Lang = "tr" | "en";
 export type { TextKey };
 type Params = Record<string, string | number>;
 
+/** İlk açılışta kullanılan dil; app/layout.tsx içindeki lang ve başlıkla aynı olmalı */
+const DEFAULT_LANG: Lang = "en";
 const STORAGE_KEY = "football_guess_lang";
 const listeners = new Set<() => void>();
 let current: Lang | null = null;
 
-/** Dil: adresteki ?lang=, yoksa son seçim, yoksa Türkçe */
+/** Dil: adresteki ?lang=, yoksa son seçim, yoksa İngilizce */
 function readLang(): Lang {
   if (current) return current;
-  current = "tr";
+  current = DEFAULT_LANG;
   try {
     const asked = new URLSearchParams(window.location.search).get("lang");
     const isValid = asked === "en" || asked === "tr";
     if (isValid) localStorage.setItem(STORAGE_KEY, asked);
     const lang = isValid ? asked : localStorage.getItem(STORAGE_KEY);
-    if (lang === "en") current = "en";
+    if (lang === "en" || lang === "tr") current = lang;
   } catch {}
   return current;
 }
@@ -50,7 +52,7 @@ export function translate(lang: Lang, key: TextKey, params?: Params): string {
 }
 
 export function useLang() {
-  const lang = useSyncExternalStore(subscribe, readLang, (): Lang => "tr");
+  const lang = useSyncExternalStore(subscribe, readLang, () => DEFAULT_LANG);
   return useMemo(
     () => ({
       lang,
@@ -76,7 +78,7 @@ export function useDocumentLang(title: TextKey) {
       if (document.title !== t(title)) document.title = t(title);
     };
     apply();
-    // Next.js sayfanın Türkçe başlığını yüklemeden sonra yeniden yazar
+    // Next.js sayfanın İngilizce başlığını yüklemeden sonra yeniden yazar
     const watcher = new MutationObserver(apply);
     watcher.observe(document.head, { childList: true, subtree: true, characterData: true });
     return () => watcher.disconnect();

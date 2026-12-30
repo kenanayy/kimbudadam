@@ -170,7 +170,7 @@ export const MultiplayerModal: React.FC<MultiplayerModalProps> = ({
   const copyInviteLink = () => {
     if (!createdRoom) return;
     const origin = typeof window !== "undefined" ? window.location.origin : "";
-    const url = `${origin}/?oda=${createdRoom.code}${lang === "en" ? "&lang=en" : ""}`;
+    const url = `${origin}/?oda=${createdRoom.code}&lang=${lang}`;
     navigator.clipboard.writeText(url);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
@@ -179,7 +179,7 @@ export const MultiplayerModal: React.FC<MultiplayerModalProps> = ({
   const shareOnWhatsApp = () => {
     if (!createdRoom) return;
     const origin = typeof window !== "undefined" ? window.location.origin : "";
-    const url = `${origin}/?oda=${createdRoom.code}${lang === "en" ? "&lang=en" : ""}`;
+    const url = `${origin}/?oda=${createdRoom.code}&lang=${lang}`;
     const text = encodeURIComponent(
       t("⚽ Kim Bu Adam? 1v1 Canlı Derbi maçına davet edildin!\nOda Kodu: {code}\nKatılmak için tıkla: {url}", {
         code: createdRoom.code,

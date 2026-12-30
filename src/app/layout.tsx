@@ -18,9 +18,9 @@ const text = Familjen_Grotesk({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kimbuadam.netlify.app"),
-  title: "Kim Bu Adam? - Futbolcu Tahmin Oyunu",
-  description: "Transfer ve kariyer geçmişinden futbolcuyu bulma oyunu. Günün futbolcusunu çöz, futbol bilgini test et!",
-  applicationName: "Kim Bu Adam?",
+  title: "Who Is This? - Footballer Guessing Game",
+  description: "Guess the footballer from their transfers and career path. Solve the player of the day and test your football knowledge!",
+  applicationName: "Who Is This?",
   icons: {
     icon: [
       { url: "/icon.svg?v=8", type: "image/svg+xml" },
@@ -31,26 +31,26 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png?v=8",
   },
   openGraph: {
-    title: "Kim Bu Adam? - Futbolcu Tahmin Oyunu",
-    description: "Transfer ve kariyer geçmişinden futbolcuyu bulma oyunu. Günün futbolcusunu çöz, futbol bilgini test et!",
+    title: "Who Is This? - Footballer Guessing Game",
+    description: "Guess the footballer from their transfers and career path. Solve the player of the day and test your football knowledge!",
     url: "https://kimbuadam.netlify.app",
-    siteName: "Kim Bu Adam?",
+    siteName: "Who Is This?",
     images: [
       {
-        url: "/og-image.png?v=3",
+        url: "/og-image.png?v=4",
         width: 1200,
         height: 630,
-        alt: "Kim Bu Adam? - Futbolcu Tahmin Oyunu",
+        alt: "Who Is This? - Footballer Guessing Game",
       },
     ],
-    locale: "tr_TR",
+    locale: "en_GB",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kim Bu Adam? - Futbolcu Tahmin Oyunu",
-    description: "Transfer ve kariyer geçmişinden futbolcuyu bulma oyunu. Günün futbolcusunu çöz, futbol bilgini test et!",
-    images: ["/og-image.png?v=3"],
+    title: "Who Is This? - Footballer Guessing Game",
+    description: "Guess the footballer from their transfers and career path. Solve the player of the day and test your football knowledge!",
+    images: ["/og-image.png?v=4"],
   },
 };
 
@@ -67,7 +67,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="tr"
+      lang="en"
       suppressHydrationWarning
       className={`${cut.variable} ${text.variable}`}
     >

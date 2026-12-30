@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { NotFoundPage } from "@/components/NotFoundPage";
 
-export const metadata: Metadata = { title: "Sayfa bulunamadı - Kim Bu Adam?" };
+export const metadata: Metadata = { title: "Page not found - Who Is This?" };
 
 export default function NotFound() {
   return <NotFoundPage />;

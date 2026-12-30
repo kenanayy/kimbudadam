@@ -8,7 +8,14 @@ export default defineConfig({
   // 1v1 testi gerçek zamanlı bekler; testler aynı sunucuyu paylaşır
   workers: 2,
   reporter: "list",
-  use: { baseURL: `http://localhost:${PORT}` },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    // Site İngilizce açılır; testler Türkçe seçilmiş gibi başlar (İngilizcesi: tests/dil.spec.ts)
+    storageState: {
+      cookies: [],
+      origins: [{ origin: `http://localhost:${PORT}`, localStorage: [{ name: "football_guess_lang", value: "tr" }] }],
+    },
+  },
   webServer: {
     command: `npm run build && npm start -- -p ${PORT}`,
     url: `http://localhost:${PORT}`,

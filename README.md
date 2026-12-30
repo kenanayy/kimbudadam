@@ -42,7 +42,7 @@ Kulüp adları ve armaları ilgili kulüplerin markasıdır. Fotoğrafların ço
 
 ## Diller
 
-Oyun Türkçe ve İngilizcedir; varsayılan Türkçedir. Üst çubuktaki EN/TR düğmesi dili değiştirir, `/?lang=en` adresi doğrudan İngilizce açar.
+Oyun Türkçe ve İngilizcedir; ilk açılışta İngilizcedir. Üst çubuktaki EN/TR düğmesi dili değiştirir ve seçim hatırlanır. `/?lang=tr` adresi doğrudan Türkçe açar.
 
 - `src/i18n/en.ts`: arayüz metinleri. Yeni bir metin eklerken Türkçesini `t("...")` içine yaz, İngilizcesini bu dosyaya ekle.
 - `src/i18n/data.ts`: ülke, mevki, kulüp adları ve 1v1 sunucu mesajları.

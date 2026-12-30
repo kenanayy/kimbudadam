@@ -324,6 +324,6 @@ ${statusLine}
 
 ${gridText}
 
-${streakLine}${translate(lang, "👉 Sen de dene: {url}", { url: lang === "en" ? `${siteUrl}/?lang=en` : siteUrl })}`;
+${streakLine}${translate(lang, "👉 Sen de dene: {url}", { url: lang === "tr" ? `${siteUrl}/?lang=tr` : siteUrl })}`;
 }
 

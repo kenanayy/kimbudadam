@@ -32,19 +32,28 @@ const startEnglish = async (page: Page, level: string) => {
   await page.getByRole("button", { name: "START GAME" }).click();
 };
 
-test("dil düğmesi İngilizceye geçirir ve seçim yenileyince kalır", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("lang", "tr");
-  await page.getByRole("button", { name: "EN", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "WHO IS THIS?" })).toBeVisible();
-  await page.reload();
-  await expect(page.getByRole("button", { name: "START GAME" })).toBeVisible();
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page).toHaveTitle(/^Who Is This\?/);
-  expect(await leftovers(page)).toEqual([]);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
-  await page.getByRole("button", { name: "TR", exact: true }).click();
-  await expect(page.getByRole("button", { name: "OYUNU BAŞLAT" })).toBeVisible();
+test.describe("ilk ziyaret", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("site İngilizce açılır, Türkçe seçimi yenileyince kalır", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: "WHO IS THIS?" })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page).toHaveTitle(/^Who Is This\?/);
+    expect(await leftovers(page)).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
+    await page.getByRole("button", { name: "TR", exact: true }).click();
+    await expect(page.getByRole("button", { name: "OYUNU BAŞLAT" })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("button", { name: "OYUNU BAŞLAT" })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "tr");
+    await expect(page).toHaveTitle(/^Kim Bu Adam\?/);
+  });
+
+  test("Türkçe link doğrudan Türkçe açılır", async ({ page }) => {
+    await page.goto("/?lang=tr");
+    await expect(page.getByRole("heading", { level: 1, name: "KİM BU ADAM?" })).toBeVisible();
+  });
 });
 
 test("İngilizce oyunda Türkçe metin kalmaz", async ({ page }) => {
