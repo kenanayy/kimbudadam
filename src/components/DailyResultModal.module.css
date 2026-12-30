@@ -1,0 +1,8 @@
+.record { margin-top: 24px; }
+.bars { display: grid; gap: 5px; margin: 8px 0 18px; padding: 0; list-style: none; }
+.bars li { display: flex; align-items: center; gap: 9px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.bars li > span { width: 10px; }
+.bars i { height: 18px; background: #6b7a7b; }
+.bars li[data-current="true"] i { background: var(--thread); }
+.next { margin-bottom: 14px; padding-top: 12px; border-top: 2px solid var(--ink); font-size: 15px; }
+.next b { white-space: nowrap; font-variant-numeric: tabular-nums; }

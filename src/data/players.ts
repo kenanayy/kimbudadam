@@ -165,7 +165,7 @@ export const PLAYERS: Player[] = [
   {
     id: "edin-dzeko",
     name: "Edin Dzeko",
-    nationality: "Bosna Hersek",
+    nationality: "Bosna-Hersek",
     flag: "🇧🇦",
     position: "Forvet",
     birthYear: 1986,
@@ -474,7 +474,7 @@ export const PLAYERS: Player[] = [
       { years: "2019 - 2023", club: "Newcastle United", league: "İngiltere" },
       { years: "2023 - 2024", club: "Al-Ahli", league: "Suudi Arabistan" },
       { years: "2024 - 2025", club: "Fenerbahçe", league: "Türkiye", isLoan: true },
-      { years: "2025 - 2026", club: "CF América", league: "Meksika" },
+      { years: "2025 - 2026", club: "Club América", league: "Meksika" },
       { years: "2026", club: "Lens", league: "Fransa" },
       { years: "2026 - Günümüz", club: "Charlotte FC", league: "ABD" },
     ],
@@ -509,7 +509,7 @@ export const PLAYERS: Player[] = [
     career: [
       { years: "2013 - 2016", club: "Atlético Nacional", league: "Kolombiya" },
       { years: "2016 - 2017", club: "Ajax", league: "Hollanda" },
-      { years: "2017 - 2023", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2017 - 2023", club: "Tottenham", league: "İngiltere" },
       { years: "2023 - Günümüz", club: "Galatasaray", league: "Türkiye" },
     ],
   },
@@ -576,7 +576,7 @@ export const PLAYERS: Player[] = [
     hint: "Dinamizmi ve dripling yeteneğiyle Galatasaray ve Beşiktaş orta sahalarını taşıdıktan sonra Spartak Moskova'ya katılan Portekizli dinamo.",
     career: [
       { years: "2018 - 2022", club: "Benfica", league: "Portekiz" },
-      { years: "2020 - 2021", club: "Tottenham Hotspur", league: "İngiltere", isLoan: true },
+      { years: "2020 - 2021", club: "Tottenham", league: "İngiltere", isLoan: true },
       { years: "2021", club: "Galatasaray", league: "Türkiye", isLoan: true },
       { years: "2022", club: "Çaykur Rizespor", league: "Türkiye", isLoan: true },
       { years: "2022 - 2025", club: "Beşiktaş", league: "Türkiye" },
@@ -633,7 +633,7 @@ export const PLAYERS: Player[] = [
     currentStatus: "Bayern Münih",
     hint: "İngiltere Milli Takımı ve Tottenham tarihinin en çok gol atan oyuncusu.",
     career: [
-      { years: "2009 - 2023", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2009 - 2023", club: "Tottenham", league: "İngiltere" },
       { years: "2011", club: "Leyton Orient", league: "İngiltere", isLoan: true },
       { years: "2012", club: "Millwall", league: "İngiltere", isLoan: true },
       { years: "2012 - 2013", club: "Norwich City", league: "İngiltere", isLoan: true },
@@ -670,9 +670,9 @@ export const PLAYERS: Player[] = [
     hint: "2018 Ballon d'Or sahibi Hırvat maestro; Real Madrid'de 6 Şampiyonlar Ligi kazandıktan sonra Milan'a transfer oldu.",
     career: [
       { years: "2003 - 2008", club: "Dinamo Zagreb", league: "Hırvatistan" },
-      { years: "2003 - 2004", club: "Zrinjski Mostar", league: "Bosna Hersek", isLoan: true },
+      { years: "2003 - 2004", club: "Zrinjski Mostar", league: "Bosna-Hersek", isLoan: true },
       { years: "2004 - 2005", club: "Inter Zaprešić", league: "Hırvatistan", isLoan: true },
-      { years: "2008 - 2012", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2008 - 2012", club: "Tottenham", league: "İngiltere" },
       { years: "2012 - 2025", club: "Real Madrid", league: "İspanya" },
       { years: "2025 - Günümüz", club: "Milan", league: "İtalya" },
     ],
@@ -741,7 +741,7 @@ export const PLAYERS: Player[] = [
     career: [
       { years: "2010 - 2013", club: "Hamburg", league: "Almanya" },
       { years: "2013 - 2015", club: "Bayer Leverkusen", league: "Almanya" },
-      { years: "2015 - 2025", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2015 - 2025", club: "Tottenham", league: "İngiltere" },
       { years: "2025 - Günümüz", club: "Los Angeles FC", league: "ABD (MLS)" },
     ],
   },
@@ -1685,7 +1685,7 @@ export const PLAYERS: Player[] = [
     currentStatus: "Paris Saint-Germain",
     hint: "Napoli taraftarlarının 'Kvaradona' lakabını taktığı, 33 yıl sonra gelen şampiyonluğun başrolü.",
     career: [
-      { years: "2017 - 2018", club: "Dinamo Tbilisi", league: "Gürcistan" },
+      { years: "2017 - 2018", club: "Dinamo Tiflis", league: "Gürcistan" },
       { years: "2018 - 2019", club: "Rustavi", league: "Gürcistan" },
       { years: "2019", club: "Lokomotiv Moskova", league: "Rusya", isLoan: true },
       { years: "2019 - 2022", club: "Rubin Kazan", league: "Rusya" },
@@ -1974,7 +1974,7 @@ export const PLAYERS: Player[] = [
       { years: "2012", club: "Oxford United", league: "İngiltere", isLoan: true },
       { years: "2013 - 2014", club: "Sheffield Wednesday", league: "İngiltere", isLoan: true },
       { years: "2015", club: "Rotherham United", league: "İngiltere", isLoan: true },
-      { years: "2015 - 2016", club: "Wolverhampton Wanderers", league: "İngiltere", isLoan: true },
+      { years: "2015 - 2016", club: "Wolverhampton", league: "İngiltere", isLoan: true },
       { years: "2017 - 2018", club: "Getafe", league: "İspanya", isLoan: true },
       { years: "2019", club: "Reading", league: "İngiltere", isLoan: true },
       { years: "2020 - 2026", club: "Aston Villa", league: "İngiltere" },
@@ -2343,7 +2343,7 @@ export const PLAYERS: Player[] = [
     flag: "🇹🇷",
     position: "Defans",
     birthYear: 1988,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Emekli",
     hint: "Müthiş kavisli muz ortalarıyla tanınan; CSKA, Galatasaray, Fenerbahçe, Inter ve Beşiktaş'ta oynamış çılgın sol bek.",
     career: [
       { years: "2004 - 2007", club: "Manisaspor", league: "Türkiye" },
@@ -2386,7 +2386,7 @@ export const PLAYERS: Player[] = [
     currentStatus: "Emekli",
     hint: "2010 FIFA Puskás Ödülü'nü kazanan vole golünün sahibi; Schalke, Bayern Münih ve Real Madrid formaları giydi.",
     career: [
-      { years: "2000 - 2003", club: "Wattenscheid", league: "Almanya" },
+      { years: "2000 - 2003", club: "Wattenscheid 09", league: "Almanya" },
       { years: "2003 - 2007", club: "Schalke 04", league: "Almanya" },
       { years: "2007 - 2011", club: "Bayern Münih", league: "Almanya" },
       { years: "2011 - 2012", club: "Real Madrid", league: "İspanya" },
@@ -2534,7 +2534,7 @@ export const PLAYERS: Player[] = [
       { years: "1995 - 1996", club: "Swansea City", league: "İngiltere", isLoan: true },
       { years: "2001 - 2014", club: "Chelsea", league: "İngiltere" },
       { years: "2014 - 2015", club: "Manchester City", league: "İngiltere" },
-      { years: "2015 - 2016", club: "New York City", league: "ABD (MLS)" },
+      { years: "2015 - 2016", club: "New York City FC", league: "ABD (MLS)" },
     ],
   },
   {
@@ -2648,10 +2648,10 @@ export const PLAYERS: Player[] = [
     position: "Kaleci",
     birthYear: 1981,
     currentStatus: "Emekli",
-    hint: "'San Iker' (Aziz Iker); İspanya kaptanı olarak Dünya Kupası ve 2 Euro kazanan, Real Madrid kalesini 16 yıl koruyan efsane.",
+    hint: "İspanya kaptanı olarak Dünya Kupası ve 2 Euro kazanan, Real Madrid kalesini 16 yıl koruyan efsane.",
     career: [
       { years: "1999 - 2015", club: "Real Madrid", league: "İspanya" },
-      { years: "2015 - 2020", club: "FC Porto", league: "Portekiz" },
+      { years: "2015 - 2020", club: "Porto", league: "Portekiz" },
     ],
   },
   {
@@ -2678,10 +2678,10 @@ export const PLAYERS: Player[] = [
     hint: "2018 Şampiyonlar Ligi finalinde Liverpool'a attığı inanılmaz röveşata ve Bartra'yı geçip attığı depar golüyle unutulmaz süperstar.",
     career: [
       { years: "2006 - 2007", club: "Southampton", league: "İngiltere" },
-      { years: "2007 - 2013", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2007 - 2013", club: "Tottenham", league: "İngiltere" },
       { years: "2013 - 2022", club: "Real Madrid", league: "İspanya" },
-      { years: "2020 - 2021", club: "Tottenham Hotspur", league: "İngiltere", isLoan: true },
-      { years: "2022", club: "LAFC", league: "ABD (MLS)" },
+      { years: "2020 - 2021", club: "Tottenham", league: "İngiltere", isLoan: true },
+      { years: "2022", club: "Los Angeles FC", league: "ABD (MLS)" },
     ],
   },
   {
@@ -2933,7 +2933,7 @@ export const PLAYERS: Player[] = [
     hint: "Porto'dan rekor bedelle Real Madrid'e katılıp Şampiyonlar Ligi zaferlerinde kilit rol oynayan stoper.",
     career: [
       { years: "2017 - 2018", club: "São Paulo", league: "Brezilya" },
-      { years: "2018 - 2019", club: "FC Porto", league: "Portekiz" },
+      { years: "2018 - 2019", club: "Porto", league: "Portekiz" },
       { years: "2019 - Günümüz", club: "Real Madrid", league: "İspanya" },
     ],
   },
@@ -3050,7 +3050,7 @@ export const PLAYERS: Player[] = [
     hint: "Premier Lig'in en hızlı oyuncularından, City'nin treble sezonunda kaptanlık yapan sağ bek.",
     career: [
       { years: "2008 - 2009", club: "Sheffield United", league: "İngiltere" },
-      { years: "2009 - 2017", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2009 - 2017", club: "Tottenham", league: "İngiltere" },
       { years: "2011", club: "Aston Villa", league: "İngiltere", isLoan: true },
       { years: "2017 - 2025", club: "Manchester City", league: "İngiltere" },
       { years: "2025", club: "Milan", league: "İtalya", isLoan: true },
@@ -3173,14 +3173,14 @@ export const PLAYERS: Player[] = [
     flag: "🇧🇷",
     position: "Forvet",
     birthYear: 2004,
-    currentStatus: "Tottenham Hotspur",
+    currentStatus: "Tottenham",
     hint: "Girona'yı Şampiyonlar Ligi'ne taşıyan harika sezonun ardından City'nin kanatlarına geçen Brezilyalı.",
     career: [
       { years: "2020 - 2022", club: "Atlético Mineiro", league: "Brezilya" },
       { years: "2022 - 2023", club: "PSV Eindhoven", league: "Hollanda", isLoan: true },
       { years: "2023 - 2024", club: "Girona", league: "İspanya", isLoan: true },
       { years: "2024 - 2026", club: "Manchester City", league: "İngiltere" },
-      { years: "2026 - Günümüz", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2026 - Günümüz", club: "Tottenham", league: "İngiltere" },
     ],
   },
   {
@@ -3255,7 +3255,7 @@ export const PLAYERS: Player[] = [
     flag: "🇺🇦",
     position: "Defans",
     birthYear: 1996,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Royal Antwerp",
     hint: "Man City ile 4 Premier Lig şampiyonluğu yaşadıktan sonra Arsenal'a tecrübe katan sahte bek.",
     career: [
       { years: "2015 - 2016", club: "Ufa", league: "Rusya" },
@@ -3264,6 +3264,7 @@ export const PLAYERS: Player[] = [
       { years: "2022 - 2025", club: "Arsenal", league: "İngiltere" },
       { years: "2025 - 2026", club: "Nottingham Forest", league: "İngiltere", isLoan: true },
       { years: "2026", club: "Ajax", league: "Hollanda" },
+      { years: "2026 - Günümüz", club: "Royal Antwerp", league: "Belçika" },
     ],
   },
   {
@@ -3380,14 +3381,14 @@ export const PLAYERS: Player[] = [
     flag: "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
     position: "Defans",
     birthYear: 1994,
-    currentStatus: "Tottenham Hotspur",
+    currentStatus: "Tottenham",
     hint: "Hull City'den küme düşüp Liverpool'a transfer olan ve Premier Lig tarihinin en çok asist yapan sol beki.",
     career: [
       { years: "2012 - 2013", club: "Queen's Park", league: "İskoçya" },
       { years: "2013 - 2014", club: "Dundee United", league: "İskoçya" },
       { years: "2014 - 2017", club: "Hull City", league: "İngiltere" },
       { years: "2017 - 2026", club: "Liverpool", league: "İngiltere" },
-      { years: "2026 - Günümüz", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2026 - Günümüz", club: "Tottenham", league: "İngiltere" },
     ],
   },
   {
@@ -3452,7 +3453,7 @@ export const PLAYERS: Player[] = [
     career: [
       { years: "2016 - 2017", club: "Barranquilla", league: "Kolombiya" },
       { years: "2017 - 2019", club: "Junior", league: "Kolombiya" },
-      { years: "2019 - 2022", club: "FC Porto", league: "Portekiz" },
+      { years: "2019 - 2022", club: "Porto", league: "Portekiz" },
       { years: "2022 - 2025", club: "Liverpool", league: "İngiltere" },
       { years: "2025 - Günümüz", club: "Bayern Münih", league: "Almanya" },
     ],
@@ -3499,12 +3500,13 @@ export const PLAYERS: Player[] = [
     flag: "🇵🇹",
     position: "Forvet",
     birthYear: 1996,
-    currentStatus: "Serbest Oyuncu",
+    deathYear: 2025,
+    currentStatus: "Vefat etti",
     hint: "Hem gerçek sahada hem FIFA e-spor turnuvalarında dünya 1 numarası olan klinik forvet.",
     career: [
       { years: "2014 - 2016", club: "Paços de Ferreira", league: "Portekiz" },
-      { years: "2016 - 2017", club: "FC Porto", league: "Portekiz", isLoan: true },
-      { years: "2017 - 2020", club: "Wolverhampton Wanderers", league: "İngiltere" },
+      { years: "2016 - 2017", club: "Porto", league: "Portekiz", isLoan: true },
+      { years: "2017 - 2020", club: "Wolverhampton", league: "İngiltere" },
       { years: "2020 - 2025", club: "Liverpool", league: "İngiltere" },
     ],
   },
@@ -3538,7 +3540,7 @@ export const PLAYERS: Player[] = [
       { years: "2016 - 2018", club: "Belgrano", league: "Arjantin" },
       { years: "2018 - 2019", club: "Genoa", league: "İtalya" },
       { years: "2020 - 2021", club: "Atalanta", league: "İtalya", isLoan: true },
-      { years: "2022 - 2026", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2022 - 2026", club: "Tottenham", league: "İngiltere" },
       { years: "2026 - Günümüz", club: "Atlético Madrid", league: "İspanya" },
     ],
   },
@@ -3550,12 +3552,12 @@ export const PLAYERS: Player[] = [
     flag: "🇳🇱",
     position: "Defans",
     birthYear: 2001,
-    currentStatus: "Tottenham Hotspur",
+    currentStatus: "Tottenham",
     hint: "Premier Lig tarihinin ölçülmüş en yüksek hız rekoruna (37.38 km/h) sahip uçan stoperi.",
     career: [
       { years: "2019 - 2021", club: "Volendam", league: "Hollanda" },
       { years: "2021 - 2023", club: "Wolfsburg", league: "Almanya" },
-      { years: "2023 - Günümüz", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2023 - Günümüz", club: "Tottenham", league: "İngiltere" },
     ],
   },
   {
@@ -3566,13 +3568,13 @@ export const PLAYERS: Player[] = [
     flag: "🇪🇸",
     position: "Defans",
     birthYear: 1999,
-    currentStatus: "Tottenham Hotspur",
+    currentStatus: "Tottenham",
     hint: "Sporting ile lig şampiyonluğu yaşayıp Tottenham'a transfer olan, hücumcu sağ bek.",
     career: [
       { years: "2018 - 2019", club: "Girona", league: "İspanya" },
       { years: "2019 - 2020", club: "Real Valladolid", league: "İspanya", isLoan: true },
       { years: "2020 - 2023", club: "Sporting CP", league: "Portekiz" },
-      { years: "2023 - Günümüz", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2023 - Günümüz", club: "Tottenham", league: "İngiltere" },
     ],
   },
   {
@@ -3583,14 +3585,14 @@ export const PLAYERS: Player[] = [
     flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
     position: "Orta Saha",
     birthYear: 1996,
-    currentStatus: "Tottenham Hotspur",
+    currentStatus: "Tottenham",
     hint: "Dart tahtasına ok atma gol sevinciyle meşhur, Leicester ile FA Cup kazanan kreatif 10 numara.",
     career: [
       { years: "2013 - 2016", club: "Coventry City", league: "İngiltere" },
       { years: "2016 - 2018", club: "Norwich City", league: "İngiltere" },
       { years: "2016", club: "Aberdeen", league: "İskoçya", isLoan: true },
       { years: "2018 - 2023", club: "Leicester City", league: "İngiltere" },
-      { years: "2023 - Günümüz", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2023 - Günümüz", club: "Tottenham", league: "İngiltere" },
     ],
   },
   {
@@ -3602,7 +3604,7 @@ export const PLAYERS: Player[] = [
     position: "Kaleci",
     birthYear: 1995,
     currentStatus: "Milan",
-    hint: "'Magic Mike' lakaplı, penaltı kurtarma ustası ve Fransa Milli Takımı'nın 1 numarası.",
+    hint: "Penaltı kurtarma ustası ve Fransa Milli Takımı'nın 1 numarası.",
     career: [
       { years: "2015 - 2021", club: "Lille", league: "Fransa" },
       { years: "2021 - Günümüz", club: "Milan", league: "İtalya" },
@@ -3899,7 +3901,7 @@ export const PLAYERS: Player[] = [
     position: "Forvet",
     birthYear: 1997,
     currentStatus: "Inter",
-    hint: "Efsane Lilian Thuram'ın oğlu; Gladbach'tan Inter'e gelip Lautaro ile 'Thu-La' ikilisini kuran Fransız forvet.",
+    hint: "Babası da 1998 Dünya Kupası şampiyonu bir futbolcu; Gladbach'tan Inter'e gelip Lautaro ile ikili kuran Fransız forvet.",
     career: [
       { years: "2015 - 2017", club: "Sochaux", league: "Fransa" },
       { years: "2017 - 2019", club: "Guingamp", league: "Fransa" },
@@ -3915,16 +3917,16 @@ export const PLAYERS: Player[] = [
     flag: "🇮🇷",
     position: "Forvet",
     birthYear: 1992,
-    currentStatus: "Al Wasl",
+    currentStatus: "Al-Wasl",
     hint: "Porto ile Chelsea'ye attığı Şampiyonlar Ligi röveşatasıyla Puskas adayı olan İranlı golcü.",
     career: [
       { years: "2014 - 2018", club: "Persepolis", league: "İran" },
       { years: "2018 - 2019", club: "Al-Gharafa", league: "Katar" },
       { years: "2019 - 2020", club: "Rio Ave", league: "Portekiz" },
-      { years: "2020 - 2024", club: "FC Porto", league: "Portekiz" },
+      { years: "2020 - 2024", club: "Porto", league: "Portekiz" },
       { years: "2024 - 2025", club: "Inter", league: "İtalya" },
       { years: "2025 - 2026", club: "Olympiakos", league: "Yunanistan" },
-      { years: "2026 - Günümüz", club: "Al Wasl", league: "Birleşik Arap Emirlikleri" },
+      { years: "2026 - Günümüz", club: "Al-Wasl", league: "Birleşik Arap Emirlikleri" },
     ],
   },
   {
@@ -4166,7 +4168,7 @@ export const PLAYERS: Player[] = [
     hint: "Sporting CP altyapısında yetişen, Tottenham'da 10 yıl oynayıp Bayern'e katılan İngiliz savunmacı.",
     career: [
       { years: "2012 - 2014", club: "Sporting CP", league: "Portekiz" },
-      { years: "2014 - 2024", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2014 - 2024", club: "Tottenham", league: "İngiltere" },
       { years: "2024 - 2025", club: "Bayern Münih", league: "Almanya" },
       { years: "2025 - Günümüz", club: "Monaco", league: "Fransa" },
     ],
@@ -4203,7 +4205,7 @@ export const PLAYERS: Player[] = [
       { years: "2018 - 2020", club: "Braga", league: "Portekiz", isLoan: true },
       { years: "2022 - 2024", club: "Fulham", league: "İngiltere" },
       { years: "2024 - 2025", club: "Bayern Münih", league: "Almanya" },
-      { years: "2025 - 2026", club: "Tottenham Hotspur", league: "İngiltere", isLoan: true },
+      { years: "2025 - 2026", club: "Tottenham", league: "İngiltere", isLoan: true },
       { years: "2026 - Günümüz", club: "Benfica", league: "Portekiz" },
     ],
   },
@@ -4600,7 +4602,7 @@ export const PLAYERS: Player[] = [
     flag: "🇩🇰",
     position: "Defans",
     birthYear: 1989,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Emekli",
     hint: "Euro 2020'de Eriksen'in hayatını kurtararak tüm dünyanın saygısını kazanan, Fenerbahçe ve Milan'ın lider stoperi.",
     career: [
       { years: "2007 - 2008", club: "Midtjylland", league: "Danimarka" },
@@ -4956,7 +4958,7 @@ export const PLAYERS: Player[] = [
       { years: "2012 - 2013", club: "Clermont", league: "Fransa" },
       { years: "2013 - 2015", club: "Le Havre", league: "Fransa" },
       { years: "2015 - 2016", club: "Angers", league: "Fransa" },
-      { years: "2016 - 2022", club: "Wolverhampton Wanderers", league: "İngiltere" },
+      { years: "2016 - 2022", club: "Wolverhampton", league: "İngiltere" },
       { years: "2022 - 2023", club: "Beşiktaş", league: "Türkiye" },
       { years: "2024 - 2026", club: "Al-Sadd", league: "Katar" },
     ],
@@ -4989,7 +4991,7 @@ export const PLAYERS: Player[] = [
     flag: "🇹🇷",
     position: "Orta Saha",
     birthYear: 1991,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Emekli",
     hint: "Tüm kariyeri boyunca yalnızca Beşiktaş forması giyen, her mevkide oynayabilen 'Tek Kulüp Adamı' kaptan.",
     career: [
       { years: "2009 - 2026", club: "Beşiktaş", league: "Türkiye" },
@@ -5003,7 +5005,7 @@ export const PLAYERS: Player[] = [
     flag: "🇧🇷",
     position: "Orta Saha",
     birthYear: 1983,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Emekli",
     hint: "'Pitbull' lakaplı; Galatasaray'da kaleye geçip penaltı kurtaran, 3 lig şampiyonluğu yaşayan hırslı gladyatör.",
     career: [
       { years: "2001 - 2003", club: "Flamengo", league: "Brezilya" },
@@ -5044,11 +5046,11 @@ export const PLAYERS: Player[] = [
     flag: "🇧🇷",
     position: "Orta Saha",
     birthYear: 1989,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Emekli",
     hint: "Fenerbahçe'de 3 yıl oynayıp Al-Ahli sonrası Beşiktaş'a gelerek çifte kupa şampiyonluğu yaşayan ön libero.",
     career: [
       { years: "2008 - 2010", club: "Vasco da Gama", league: "Brezilya" },
-      { years: "2010 - 2012", club: "FC Porto", league: "Portekiz" },
+      { years: "2010 - 2012", club: "Porto", league: "Portekiz" },
       { years: "2012 - 2014", club: "Grêmio", league: "Brezilya" },
       { years: "2014 - 2015", club: "São Paulo", league: "Brezilya" },
       { years: "2015 - 2018", club: "Fenerbahçe", league: "Türkiye" },
@@ -5070,7 +5072,7 @@ export const PLAYERS: Player[] = [
     hint: "Kopenhag ve PSV sonrası 30 yaşında geldiği Beşiktaş'ta 10 yıl oynayıp 3 lig şampiyonluğu yaşayan heykel gibi kaptan.",
     career: [
       { years: "2003 - 2004", club: "Östers", league: "İsveç" },
-      { years: "2004 - 2005", club: "Helsingborgs", league: "İsveç" },
+      { years: "2004 - 2005", club: "Helsingborg", league: "İsveç" },
       { years: "2006 - 2010", club: "Kopenhag", league: "Danimarka" },
       { years: "2010 - 2013", club: "PSV Eindhoven", league: "Hollanda" },
       { years: "2013 - 2023", club: "Beşiktaş", league: "Türkiye" },
@@ -5084,7 +5086,7 @@ export const PLAYERS: Player[] = [
     flag: "🇩🇪",
     position: "Orta Saha",
     birthYear: 1990,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Emekli",
     hint: "Hamburg'dan Beşiktaş'a gelip Liverpool'a penaltılarla elenen maçta tarihi golü atan ve Fenerbahçe forması da giyen orta saha.",
     career: [
       { years: "2009 - 2015", club: "Hamburg", league: "Almanya" },
@@ -5247,7 +5249,7 @@ export const PLAYERS: Player[] = [
     flag: "🇧🇦",
     position: "Orta Saha",
     birthYear: 1990,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Emekli",
     hint: "Roma ve Juventus'ta seri frikik golleri atan, Barcelona'dan Beşiktaş'a sansasyonel şekilde kiralanan maestro.",
     career: [
       { years: "2007 - 2008", club: "Metz", league: "Fransa" },
@@ -5435,7 +5437,7 @@ export const PLAYERS: Player[] = [
     position: "Forvet",
     birthYear: 1991,
     currentStatus: "Fatih Karagümrük",
-    hint: "'Tosun Paşa' lakaplı, Beşiktaş'tan 22 milyon euroya Everton'a transfer olarak Süper Lig rekoru kıran forvet.",
+    hint: "Beşiktaş'tan 22 milyon euroya Everton'a transfer olarak Süper Lig rekoru kıran forvet.",
     career: [
       { years: "2009 - 2011", club: "Eintracht Frankfurt", league: "Almanya" },
       { years: "2011 - 2014", club: "Gaziantepspor", league: "Türkiye" },
@@ -5470,7 +5472,8 @@ export const PLAYERS: Player[] = [
     flag: "🇮🇹",
     position: "Defans",
     birthYear: 1960,
-    currentStatus: "Emekli",
+    deathYear: 2026,
+    currentStatus: "Vefat etti",
     hint: "Milan'ın 6 numaralı formasını emekli eden, Sacchi'nin kusursuz ofsayt taktiğinin efsane liberosu.",
     career: [
       { years: "1977 - 1997", club: "Milan", league: "İtalya" },
@@ -5509,23 +5512,6 @@ export const PLAYERS: Player[] = [
       { years: "2004 - 2006", club: "Juventus", league: "İtalya" },
       { years: "2006 - 2009", club: "Real Madrid", league: "İspanya" },
       { years: "2009 - 2010", club: "Juventus", league: "İtalya" },
-    ],
-  },
-  {
-    id: "cafu-marcos",
-    name: "Cafu",
-    fullName: "Marcos Evangelista de Morais",
-    nationality: "Brezilya",
-    flag: "🇧🇷",
-    position: "Defans",
-    birthYear: 1970,
-    currentStatus: "Emekli",
-    hint: "Tarihte 3 Dünya Kupası finali oynayan tek futbolcu; tükenmeyen enerjisiyle Roma ve Milan'ın sağ beki.",
-    career: [
-      { years: "1989 - 1995", club: "São Paulo", league: "Brezilya" },
-      { years: "1995 - 1997", club: "Palmeiras", league: "Brezilya" },
-      { years: "1997 - 2003", club: "Roma", league: "İtalya" },
-      { years: "2003 - 2008", club: "Milan", league: "İtalya" },
     ],
   },
   {
@@ -5588,7 +5574,7 @@ export const PLAYERS: Player[] = [
     flag: "🇧🇷",
     position: "Defans",
     birthYear: 1988,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Emekli",
     hint: "5 kez Şampiyonlar Ligi kazanan, estetik çalımları ve Roberto Carlos'un halefi olan Real Madrid efsanesi.",
     career: [
       { years: "2005 - 2006", club: "Fluminense", league: "Brezilya" },
@@ -5760,11 +5746,11 @@ export const PLAYERS: Player[] = [
     position: "Orta Saha",
     birthYear: 1992,
     currentStatus: "Inter Miami",
-    hint: "Real Madrid'in meşhur KCM (Kroos-Casemiro-Modric) üçlüsünün sert ve geçilmez çelik kalkanı.",
+    hint: "Real Madrid'in Kroos ve Modric'li meşhur orta saha üçlüsünün sert ve geçilmez çelik kalkanı.",
     career: [
       { years: "2010 - 2013", club: "São Paulo", league: "Brezilya" },
       { years: "2013 - 2022", club: "Real Madrid", league: "İspanya" },
-      { years: "2014 - 2015", club: "FC Porto", league: "Portekiz", isLoan: true },
+      { years: "2014 - 2015", club: "Porto", league: "Portekiz", isLoan: true },
       { years: "2022 - 2026", club: "Manchester United", league: "İngiltere" },
       { years: "2026 - Günümüz", club: "Inter Miami", league: "ABD (MLS)" },
     ],
@@ -5778,7 +5764,7 @@ export const PLAYERS: Player[] = [
     position: "Orta Saha",
     birthYear: 1973,
     currentStatus: "Emekli",
-    hint: "Modern futbolda defansif orta saha rolüne kendi adı verilen ('Makélélé Rolü'), Chelsea ve Real Madrid efsanesi.",
+    hint: "Modern futbolda defansif orta saha rolüne kendi adı verilen Chelsea ve Real Madrid efsanesi.",
     career: [
       { years: "1992 - 1997", club: "Nantes", league: "Fransa" },
       { years: "1997 - 1998", club: "Marseille", league: "Fransa" },
@@ -5813,7 +5799,7 @@ export const PLAYERS: Player[] = [
     position: "Orta Saha",
     birthYear: 1991,
     currentStatus: "Fenerbahçe",
-    hint: "'Dünyanın %70'i sularla, geri kalanı Kante ile kaplıdır' espirisinin sahibi, 2018 Dünya Kupası şampiyonu.",
+    hint: "'Dünyanın %70'i sularla, geri kalanı onunla kaplıdır' esprisinin kahramanı, 2018 Dünya Kupası şampiyonu.",
     career: [
       { years: "2012 - 2013", club: "Boulogne", league: "Fransa" },
       { years: "2013 - 2015", club: "Caen", league: "Fransa" },
@@ -5852,7 +5838,7 @@ export const PLAYERS: Player[] = [
     currentStatus: "Emekli",
     hint: "Hem Porto (2004) hem Barcelona (2006) ile Şampiyonlar Ligi kazanan usta oyun kurucu.",
     career: [
-      { years: "1999 - 2004", club: "FC Porto", league: "Portekiz" },
+      { years: "1999 - 2004", club: "Porto", league: "Portekiz" },
       { years: "2004 - 2008", club: "Barcelona", league: "İspanya" },
       { years: "2008 - 2010", club: "Chelsea", league: "İngiltere" },
       { years: "2010 - 2013", club: "Fluminense", league: "Brezilya" },
@@ -5930,7 +5916,7 @@ export const PLAYERS: Player[] = [
       { years: "1997 - 2004", club: "Juventus", league: "İtalya" },
       { years: "2004", club: "Barcelona", league: "İspanya", isLoan: true },
       { years: "2004 - 2005", club: "Inter", league: "İtalya" },
-      { years: "2005 - 2007", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2005 - 2007", club: "Tottenham", league: "İngiltere" },
       { years: "2007 - 2008", club: "Ajax", league: "Hollanda" },
     ],
   },
@@ -6056,7 +6042,7 @@ export const PLAYERS: Player[] = [
     hint: "Real Madrid ile 3 kez Şampiyonlar Ligi kazanan, Monaco ve Liverpool formaları giymiş hava toplarının kralı.",
     career: [
       { years: "1993 - 1995", club: "Albacete", league: "İspanya" },
-      { years: "1995 - 1997", club: "Zaragoza", league: "İspanya" },
+      { years: "1995 - 1997", club: "Real Zaragoza", league: "İspanya" },
       { years: "1997 - 2005", club: "Real Madrid", league: "İspanya" },
       { years: "2003 - 2004", club: "Monaco", league: "Fransa", isLoan: true },
       { years: "2005 - 2006", club: "Liverpool", league: "İngiltere" },
@@ -6112,11 +6098,11 @@ export const PLAYERS: Player[] = [
     hint: "İspanya Milli Takımı tarihinin en golcü oyuncusu; Valencia ve Barcelona'nın ölümcül 7 numarası.",
     career: [
       { years: "2001 - 2003", club: "Sporting Gijón", league: "İspanya" },
-      { years: "2003 - 2005", club: "Zaragoza", league: "İspanya" },
+      { years: "2003 - 2005", club: "Real Zaragoza", league: "İspanya" },
       { years: "2005 - 2010", club: "Valencia", league: "İspanya" },
       { years: "2010 - 2013", club: "Barcelona", league: "İspanya" },
       { years: "2013 - 2014", club: "Atlético Madrid", league: "İspanya" },
-      { years: "2014 - 2018", club: "New York City", league: "ABD (MLS)" },
+      { years: "2014 - 2018", club: "New York City FC", league: "ABD (MLS)" },
     ],
   },
   {
@@ -6284,7 +6270,7 @@ export const PLAYERS: Player[] = [
     position: "Forvet",
     birthYear: 1966,
     currentStatus: "Emekli",
-    hint: "'Kral Eric'; formasının yakasını kaldırarak oynamasıyla ve Manchester United'ı 26 yıl sonra şampiyon yapmasıyla ikonik Fransız.",
+    hint: "Formasının yakasını kaldırarak oynamasıyla ve Manchester United'ı 26 yıl sonra şampiyon yapmasıyla ikonik Fransız.",
     career: [
       { years: "1983 - 1988", club: "Auxerre", league: "Fransa" },
       { years: "1988 - 1991", club: "Marseille", league: "Fransa" },
@@ -6317,7 +6303,8 @@ export const PLAYERS: Player[] = [
     flag: "🇦🇷",
     position: "Forvet",
     birthYear: 1960,
-    currentStatus: "Emekli",
+    deathYear: 2020,
+    currentStatus: "Vefat etti",
     hint: "'Tanrının Eli' ve 'Yüzyılın Golü'nün sahibi; Napoli'yi tek başına 2 kez İtalya şampiyonu yapan futbol ilahı.",
     career: [
       { years: "1976 - 1981", club: "Argentinos Juniors", league: "Arjantin" },
@@ -6337,7 +6324,8 @@ export const PLAYERS: Player[] = [
     flag: "🇧🇷",
     position: "Forvet",
     birthYear: 1940,
-    currentStatus: "Emekli",
+    deathYear: 2022,
+    currentStatus: "Vefat etti",
     hint: "Tarihte 3 Dünya Kupası (1958, 1962, 1970) kazanan tek futbolcu; futbolun ebedi kralı 'O Rei'.",
     career: [
       { years: "1956 - 1974", club: "Santos", league: "Brezilya" },
@@ -6427,7 +6415,7 @@ export const PLAYERS: Player[] = [
   {
     id: "yoane-wissa",
     name: "Yoane Wissa",
-    nationality: "Demokratik Kongo",
+    nationality: "Kongo DC",
     flag: "🇨🇩",
     position: "Forvet",
     birthYear: 1996,
@@ -6554,13 +6542,13 @@ export const PLAYERS: Player[] = [
     flag: "🇬🇭",
     position: "Orta Saha",
     birthYear: 2000,
-    currentStatus: "Tottenham Hotspur",
+    currentStatus: "Tottenham",
     hint: "Nordsjælland ve Ajax sonrası West Ham'da reklam panosuna oturarak kutladığı gollerle ikonlaşan yıldız.",
     career: [
       { years: "2018 - 2020", club: "Nordsjælland", league: "Danimarka" },
       { years: "2020 - 2023", club: "Ajax", league: "Hollanda" },
       { years: "2023 - 2025", club: "West Ham United", league: "İngiltere" },
-      { years: "2025 - Günümüz", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2025 - Günümüz", club: "Tottenham", league: "İngiltere" },
     ],
   },
   {
@@ -6815,7 +6803,7 @@ export const PLAYERS: Player[] = [
     hint: "Üniversitede çalım üzerine tez yazıp Premier Lig'de sağ bekleri perişan eden Japon samuray kanat.",
     career: [
       { years: "2020 - 2021", club: "Kawasaki Frontale", league: "Japonya" },
-      { years: "2021 - 2022", club: "Union SG", league: "Belçika", isLoan: true },
+      { years: "2021 - 2022", club: "Union Saint-Gilloise", league: "Belçika", isLoan: true },
       { years: "2022 - Günümüz", club: "Brighton & Hove Albion", league: "İngiltere" },
     ],
   },
@@ -6830,7 +6818,7 @@ export const PLAYERS: Player[] = [
     hint: "Nordsjælland ve Union SG sonrası Afrika Uluslar Kupası finalinde 2 asist yaparak şampiyonluğu getiren Brighton kanadı.",
     career: [
       { years: "2020 - 2022", club: "Nordsjælland", league: "Danimarka" },
-      { years: "2022 - 2023", club: "Union SG", league: "Belçika", isLoan: true },
+      { years: "2022 - 2023", club: "Union Saint-Gilloise", league: "Belçika", isLoan: true },
       { years: "2023 - 2025", club: "Brighton & Hove Albion", league: "İngiltere" },
       { years: "2025 - 2026", club: "Sunderland", league: "İngiltere" },
       { years: "2026", club: "Monaco", league: "Fransa", isLoan: true },
@@ -7024,7 +7012,7 @@ export const PLAYERS: Player[] = [
     flag: "🇲🇽",
     position: "Forvet",
     birthYear: 1991,
-    currentStatus: "Wolverhampton Wanderers",
+    currentStatus: "Wolverhampton",
     hint: "Atlético ve Benfica sonrası Wolves'ta efsane olup ağır kafa sakatlığını yenerek Fulham'da gollerine devam eden Meksikalı.",
     career: [
       { years: "2011 - 2014", club: "Club América", league: "Meksika" },
@@ -7033,7 +7021,7 @@ export const PLAYERS: Player[] = [
       { years: "2018 - 2019", club: "Wolverhampton", league: "İngiltere", isLoan: true },
       { years: "2019 - 2023", club: "Wolverhampton", league: "İngiltere" },
       { years: "2023 - 2026", club: "Fulham", league: "İngiltere" },
-      { years: "2026 - Günümüz", club: "Wolverhampton Wanderers", league: "İngiltere" },
+      { years: "2026 - Günümüz", club: "Wolverhampton", league: "İngiltere" },
     ],
   },
   {
@@ -7203,15 +7191,15 @@ export const PLAYERS: Player[] = [
     flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
     position: "Defans",
     birthYear: 1990,
-    currentStatus: "Wolverhampton Wanderers",
+    currentStatus: "Wolverhampton",
     hint: "Tottenham ile Şampiyonlar Ligi finali, Atlético Madrid ile La Liga zaferi yaşayıp Newcastle projesinin ilk lideri olan frikik ustası.",
     career: [
       { years: "2009 - 2012", club: "Manchester City", league: "İngiltere" },
       { years: "2011 - 2015", club: "Burnley", league: "İngiltere" },
-      { years: "2015 - 2019", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2015 - 2019", club: "Tottenham", league: "İngiltere" },
       { years: "2019 - 2022", club: "Atlético Madrid", league: "İspanya" },
       { years: "2022 - 2026", club: "Newcastle United", league: "İngiltere" },
-      { years: "2026 - Günümüz", club: "Wolverhampton Wanderers", league: "İngiltere" },
+      { years: "2026 - Günümüz", club: "Wolverhampton", league: "İngiltere" },
     ],
   },
   {
@@ -7367,7 +7355,7 @@ export const PLAYERS: Player[] = [
     position: "Forvet",
     birthYear: 2003,
     currentStatus: "Nottingham Forest",
-    hint: "Uzun taç ustası Rory Delap'ın oğlu; Man City akademisinden Ipswich'e gelip Premier Lig'de peş peşe attığı füze gollerle parlayan forvet.",
+    hint: "Babası uzun taç atışlarıyla ünlü bir futbolcu; Man City akademisinden Ipswich'e gelip Premier Lig'de peş peşe attığı füze gollerle parlayan forvet.",
     career: [
       { years: "2020 - 2024", club: "Manchester City", league: "İngiltere" },
       { years: "2022 - 2023", club: "Stoke City", league: "İngiltere", isLoan: true },
@@ -7421,7 +7409,7 @@ export const PLAYERS: Player[] = [
     currentStatus: "West Ham United",
     hint: "Tottenham altyapısından Southampton'a geçip iki kanatta da mükemmel dripling yapan İngiliz bek.",
     career: [
-      { years: "2017 - 2020", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2017 - 2020", club: "Tottenham", league: "İngiltere" },
       { years: "2020", club: "Southampton", league: "İngiltere", isLoan: true },
       { years: "2020 - 2025", club: "Southampton", league: "İngiltere" },
       { years: "2025 - Günümüz", club: "West Ham United", league: "İngiltere" },
@@ -7472,14 +7460,14 @@ export const PLAYERS: Player[] = [
     flag: "🇵🇹",
     position: "Orta Saha",
     birthYear: 2004,
-    currentStatus: "Tottenham Hotspur",
+    currentStatus: "Tottenham",
     hint: "Sporting CP akademisinden çıkıp Estoril tecrübesiyle 2024 yazında Southampton'a katılan parlak Portekizli orta saha.",
     career: [
       { years: "2022 - 2024", club: "Sporting CP", league: "Portekiz" },
       { years: "2023 - 2024", club: "Estoril", league: "Portekiz", isLoan: true },
       { years: "2024 - 2025", club: "Southampton", league: "İngiltere" },
       { years: "2025 - 2026", club: "West Ham United", league: "İngiltere" },
-      { years: "2026 - Günümüz", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2026 - Günümüz", club: "Tottenham", league: "İngiltere" },
     ],
   },
   {
@@ -7506,7 +7494,7 @@ export const PLAYERS: Player[] = [
     currentStatus: "Cagliari",
     hint: "Tottenham ile Şampiyonlar Ligi finali oynayıp Sampdoria sonrası Leicester'ı yeniden Premier Lig'e döndüren pasör.",
     career: [
-      { years: "2014 - 2023", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2014 - 2023", club: "Tottenham", league: "İngiltere" },
       { years: "2022 - 2023", club: "Sampdoria", league: "İtalya", isLoan: true },
       { years: "2023 - 2026", club: "Leicester City", league: "İngiltere" },
       { years: "2026 - Günümüz", club: "Cagliari", league: "İtalya" },
@@ -7635,7 +7623,7 @@ export const PLAYERS: Player[] = [
     position: "Forvet",
     birthYear: 1999,
     currentStatus: "Bournemouth",
-    hint: "Patrick Kluivert'ın oğlu; Ajax, Roma, Leipzig, Nice ve Valencia sonrası Bournemouth'ta hat-trickler yapan gezgin forvet.",
+    hint: "Babası da ünlü bir Hollandalı golcü; Ajax, Roma, Leipzig, Nice ve Valencia sonrası Bournemouth'ta hat-trickler yapan gezgin forvet.",
     career: [
       { years: "2016 - 2018", club: "Ajax", league: "Hollanda" },
       { years: "2018 - 2023", club: "Roma", league: "İtalya" },
@@ -7684,13 +7672,13 @@ export const PLAYERS: Player[] = [
     flag: "🇦🇷",
     position: "Defans",
     birthYear: 1997,
-    currentStatus: "Tottenham Hotspur",
+    currentStatus: "Tottenham",
     hint: "San Lorenzo ve Feyenoord ile Konferans Ligi finali oynadıktan sonra Bournemouth'a gelen rövaşata golü uzmanı stoper.",
     career: [
       { years: "2016 - 2019", club: "San Lorenzo", league: "Arjantin" },
       { years: "2019 - 2022", club: "Feyenoord", league: "Hollanda" },
       { years: "2022 - 2026", club: "Bournemouth", league: "İngiltere" },
-      { years: "2026 - Günümüz", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2026 - Günümüz", club: "Tottenham", league: "İngiltere" },
     ],
   },
   {
@@ -7836,7 +7824,7 @@ export const PLAYERS: Player[] = [
     flag: "🇩🇰",
     position: "Defans",
     birthYear: 1992,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Emekli",
     hint: "Hoffenheim, Bremen, Gladbach ve Southampton sonrası 1.99'luk boyuyla Danimarka ve Leicester savunmasının kulesi.",
     career: [
       { years: "2010 - 2015", club: "Hoffenheim", league: "Almanya" },
@@ -7890,13 +7878,13 @@ export const PLAYERS: Player[] = [
     flag: "🇲🇦",
     position: "Orta Saha",
     birthYear: 2004,
-    currentStatus: "VfB Stuttgart",
+    currentStatus: "Stuttgart",
     hint: "Genk altyapısından 2022 Dünya Kupası 4.'sü Fas kadrosuna girip 2024 yazında Leicester'a 20 milyon euroya transfer olan 10 numara.",
     career: [
       { years: "2022 - 2024", club: "Genk", league: "Belçika" },
       { years: "2024 - 2025", club: "Leicester City", league: "İngiltere" },
-      { years: "2025 - 2026", club: "VfB Stuttgart", league: "Almanya", isLoan: true },
-      { years: "2026 - Günümüz", club: "VfB Stuttgart", league: "Almanya" },
+      { years: "2025 - 2026", club: "Stuttgart", league: "Almanya", isLoan: true },
+      { years: "2026 - Günümüz", club: "Stuttgart", league: "Almanya" },
     ],
   },
   {
@@ -8156,7 +8144,7 @@ export const PLAYERS: Player[] = [
     flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
     position: "Orta Saha",
     birthYear: 2001,
-    currentStatus: "Wolverhampton Wanderers",
+    currentStatus: "Wolverhampton",
     hint: "Hem anne hem baba tarafından Man City efsanelerinin torunu; Sheffield United ile FA Cup yarı finali oynayıp Wolves'a transfer olan pasör.",
     career: [
       { years: "2020 - 2024", club: "Manchester City", league: "İngiltere" },
@@ -8166,7 +8154,7 @@ export const PLAYERS: Player[] = [
       { years: "2023 - 2024", club: "Wolverhampton", league: "İngiltere", isLoan: true },
       { years: "2024 - 2025", club: "Wolverhampton", league: "İngiltere" },
       { years: "2025 - 2026", club: "Birmingham City", league: "İngiltere", isLoan: true },
-      { years: "2026 - Günümüz", club: "Wolverhampton Wanderers", league: "İngiltere" },
+      { years: "2026 - Günümüz", club: "Wolverhampton", league: "İngiltere" },
     ],
   },
 
@@ -8308,7 +8296,7 @@ export const PLAYERS: Player[] = [
     flag: "🇪🇸",
     position: "Defans",
     birthYear: 1989,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Emekli",
     hint: "Alavés'ten 2009'da katılıp 500'den fazla maçla Bilbao'ya kaptanlık yapan ve Bielsa döneminin unutulmaz dinamosu.",
     career: [
       { years: "2008 - 2009", club: "Alavés", league: "İspanya" },
@@ -8543,7 +8531,7 @@ export const PLAYERS: Player[] = [
       { years: "2011 - 2012", club: "Gillingham", league: "İngiltere" },
       { years: "2012 - 2017", club: "Southampton", league: "İngiltere" },
       { years: "2016 - 2017", club: "Rayo Vallecano", league: "İspanya", isLoan: true },
-      { years: "2017 - 2021", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2017 - 2021", club: "Tottenham", league: "İngiltere" },
       { years: "2021", club: "Elche", league: "İspanya", isLoan: true },
       { years: "2021 - 2023", club: "Fulham", league: "İngiltere" },
       { years: "2022 - 2023", club: "Girona", league: "İspanya", isLoan: true },
@@ -8563,7 +8551,7 @@ export const PLAYERS: Player[] = [
       { years: "2019 - 2021", club: "Sevilla", league: "İspanya" },
       { years: "2020", club: "Leganés", league: "İspanya", isLoan: true },
       { years: "2020 - 2021", club: "Eibar", league: "İspanya", isLoan: true },
-      { years: "2021 - 2024", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2021 - 2024", club: "Tottenham", league: "İngiltere" },
       { years: "2022", club: "Valencia", league: "İspanya", isLoan: true },
       { years: "2023", club: "Sevilla", league: "İspanya", isLoan: true },
       { years: "2024 - Günümüz", club: "Girona", league: "İspanya", isLoan: true },
@@ -8583,7 +8571,7 @@ export const PLAYERS: Player[] = [
       { years: "2018 - 2019", club: "Club Brugge", league: "Belçika" },
       { years: "2019 - 2021", club: "Bournemouth", league: "İngiltere" },
       { years: "2021 - 2023", club: "Villarreal", league: "İspanya" },
-      { years: "2023", club: "Tottenham Hotspur", league: "İngiltere", isLoan: true },
+      { years: "2023", club: "Tottenham", league: "İngiltere", isLoan: true },
       { years: "2023 - 2024", club: "Everton", league: "İngiltere", isLoan: true },
       { years: "2024 - 2025", club: "Girona", league: "İspanya", isLoan: true },
       { years: "2025 - Günümüz", club: "Valencia", league: "İspanya" },
@@ -8678,7 +8666,7 @@ export const PLAYERS: Player[] = [
     flag: "🇪🇸",
     position: "Defans",
     birthYear: 1985,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Emekli",
     hint: "Valencia, Real Madrid ve Napoli ile Dünya Kupası ve Euro kazanıp Villarreal ile Avrupa Ligi kaldıran efsane kaptan.",
     career: [
       { years: "2003 - 2009", club: "Valencia", league: "İspanya" },
@@ -8700,7 +8688,7 @@ export const PLAYERS: Player[] = [
     hint: "Tottenham'dan Villarreal'e transfer olup Avrupa Ligi şampiyonluğu ve 2022 Dünya Kupası zaferi yaşayan sağlam savunmacı.",
     career: [
       { years: "2016 - 2017", club: "Estudiantes", league: "Arjantin" },
-      { years: "2017 - 2020", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2017 - 2020", club: "Tottenham", league: "İngiltere" },
       { years: "2020 - 2021", club: "Villarreal", league: "İspanya", isLoan: true },
       { years: "2021 - Günümüz", club: "Villarreal", league: "İspanya" },
     ],
@@ -8736,9 +8724,9 @@ export const PLAYERS: Player[] = [
       { years: "2016 - 2019", club: "Paris Saint-Germain", league: "Fransa" },
       { years: "2018 - 2019", club: "Real Betis", league: "İspanya", isLoan: true },
       { years: "2019", club: "Real Betis", league: "İspanya" },
-      { years: "2019 - 2022", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2019 - 2022", club: "Tottenham", league: "İngiltere" },
       { years: "2022 - 2023", club: "Villarreal", league: "İspanya", isLoan: true },
-      { years: "2023 - 2024", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2023 - 2024", club: "Tottenham", league: "İngiltere" },
       { years: "2024 - Günümüz", club: "Real Betis", league: "İspanya" },
     ],
   },
@@ -9113,7 +9101,7 @@ export const PLAYERS: Player[] = [
     hint: "'El Panda' lakaplı; Espanyol ve Betis ile Copa del Rey, Leverkusen ile Bundesliga kazanıp Celta'ya dönen forvet.",
     career: [
       { years: "2013 - 2018", club: "Celta Vigo", league: "İspanya" },
-      { years: "2017 - 2018", club: "Zaragoza", league: "İspanya", isLoan: true },
+      { years: "2017 - 2018", club: "Real Zaragoza", league: "İspanya", isLoan: true },
       { years: "2018 - 2019", club: "Espanyol", league: "İspanya" },
       { years: "2019 - 2024", club: "Real Betis", league: "İspanya" },
       { years: "2024", club: "Bayer Leverkusen", league: "Almanya", isLoan: true },
@@ -9210,7 +9198,7 @@ export const PLAYERS: Player[] = [
     hint: "St. Pauli, Crotone, Sampdoria ve Mallorca sonrası Osasuna ile La Liga'da hava toplarının efendisi olan Hırvat santrfor.",
     career: [
       { years: "2011 - 2013", club: "Inter Zaprešić", league: "Hırvatistan" },
-      { years: "2013 - 2014", club: "Lokomotiva", league: "Hırvatistan" },
+      { years: "2013 - 2014", club: "Lokomotiva Zagreb", league: "Hırvatistan" },
       { years: "2014 - 2016", club: "St. Pauli", league: "Almanya" },
       { years: "2015 - 2016", club: "Crotone", league: "İtalya", isLoan: true },
       { years: "2016 - 2018", club: "Sampdoria", league: "İtalya" },
@@ -10384,7 +10372,7 @@ export const PLAYERS: Player[] = [
     position: "Orta Saha",
     birthYear: 2001,
     currentStatus: "Cagliari",
-    hint: "Cesare ve Paolo Maldini'nin ardından İtalya Milli Takımı formasını giyen 3. kuşak hanedan üyesi teknik hücumcu.",
+    hint: "Dedesi ve babasının ardından İtalya Milli Takımı formasını giyen 3. kuşak hanedan üyesi teknik hücumcu.",
     career: [
       { years: "2020 - 2022", club: "Milan", league: "İtalya" },
       { years: "2022 - 2023", club: "Spezia", league: "İtalya", isLoan: true },
@@ -10563,8 +10551,6 @@ export const PLAYERS: Player[] = [
     career: [
       { years: "2015 - 2016", club: "UTA Arad", league: "Romanya" },
       { years: "2016 - 2021", club: "FCSB", league: "Romanya" },
-      { years: "2021 - 2022", club: "Parma", league: "İtalya" },
-      { years: "2022", club: "Pisa", league: "İtalya", isLoan: true },
       { years: "2021 - 2025", club: "Parma", league: "İtalya" },
       { years: "2025 - Günümüz", club: "PSV Eindhoven", league: "Hollanda" },
     ],
@@ -10792,7 +10778,7 @@ export const PLAYERS: Player[] = [
     hint: "Leverkusen, Hamburg, Union Berlin ve Çaykur Rizespor'da attığı gollerle bilinen, Venezia'yı Serie A'ya çıkarıp maç sonu bira içen Fin golcü.",
     career: [
       { years: "2011 - 2013", club: "HJK Helsinki", league: "Finlandiya" },
-      { years: "2013 - 2014", club: "Aalen", league: "Almanya", isLoan: true },
+      { years: "2013 - 2014", club: "VfR Aalen", league: "Almanya", isLoan: true },
       { years: "2014 - 2016", club: "Fortuna Düsseldorf", league: "Almanya", isLoan: true },
       { years: "2016 - 2020", club: "Bayer Leverkusen", league: "Almanya" },
       { years: "2020", club: "Hamburg", league: "Almanya", isLoan: true },
@@ -10875,7 +10861,7 @@ export const PLAYERS: Player[] = [
     flag: "🇳🇱",
     position: "Orta Saha",
     birthYear: 2003,
-    currentStatus: "Tottenham Hotspur",
+    currentStatus: "Tottenham",
     hint: "La Masia ve PSG altyapısında yetiştikten sonra PSV ve RB Leipzig'de yaratıcılığıyla büyüleyen Hollandalı yıldız.",
     career: [
       { years: "2021 - 2022", club: "Paris Saint-Germain", league: "Fransa" },
@@ -10883,7 +10869,7 @@ export const PLAYERS: Player[] = [
       { years: "2023 - 2024", club: "Paris Saint-Germain", league: "Fransa" },
       { years: "2023 - 2025", club: "RB Leipzig", league: "Almanya", isLoan: true },
       { years: "2025", club: "RB Leipzig", league: "Almanya" },
-      { years: "2025 - Günümüz", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2025 - Günümüz", club: "Tottenham", league: "İngiltere" },
     ],
   },
   {
@@ -10923,7 +10909,7 @@ export const PLAYERS: Player[] = [
     flag: "🇸🇮",
     position: "Orta Saha",
     birthYear: 1990,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Emekli",
     hint: "Dortmund, Leverkusen ve Salzburg geçmişiyle tanınan, Leipzig'in tecrübeli oyun kurucusu.",
     career: [
       { years: "2010 - 2011", club: "Greuther Fürth", league: "Almanya" },
@@ -10945,8 +10931,8 @@ export const PLAYERS: Player[] = [
     currentStatus: "RB Leipzig",
     hint: "Red Bull futbol ekolünden yetişen, pres gücü yüksek Avusturyalı ön libero.",
     career: [
+      { years: "2019 - 2020", club: "Liefering", league: "Avusturya" },
       { years: "2020 - 2023", club: "Red Bull Salzburg", league: "Avusturya" },
-      { years: "2019 - 2021", club: "Liefering", league: "Avusturya", isLoan: true },
       { years: "2023 - Günümüz", club: "RB Leipzig", league: "Almanya" },
     ],
   },
@@ -11408,7 +11394,7 @@ export const PLAYERS: Player[] = [
     flag: "🇪🇬",
     position: "Forvet",
     birthYear: 1999,
-    currentStatus: "Tottenham Hotspur",
+    currentStatus: "Tottenham",
     hint: "Wolfsburg ve Stuttgart sonrası Frankfurt'ta serbest vuruşları ve golleriyle Avrupa'nın en formda golcülerinden birine dönüşen Mısırlı forvet.",
     career: [
       { years: "2016 - 2017", club: "Wadi Degla", league: "Mısır" },
@@ -11417,7 +11403,7 @@ export const PLAYERS: Player[] = [
       { years: "2021 - 2022", club: "Stuttgart", league: "Almanya", isLoan: true },
       { years: "2023 - 2025", club: "Eintracht Frankfurt", league: "Almanya" },
       { years: "2025 - 2026", club: "Manchester City", league: "İngiltere" },
-      { years: "2026 - Günümüz", club: "Tottenham Hotspur", league: "İngiltere", isLoan: true },
+      { years: "2026 - Günümüz", club: "Tottenham", league: "İngiltere", isLoan: true },
     ],
   },
   {
@@ -12143,7 +12129,7 @@ export const PLAYERS: Player[] = [
     currentStatus: "Borussia Mönchengladbach",
     hint: "Bochum'un ligde kalışında asistleriyle başrol oynayıp Gladbach'a transfer olan solak virtüöz.",
     career: [
-      { years: "2012 - 2015", club: "VfB Stuttgart", league: "Almanya" },
+      { years: "2012 - 2015", club: "Stuttgart", league: "Almanya" },
       { years: "2013 - 2015", club: "Kaiserslautern", league: "Almanya", isLoan: true },
       { years: "2015 - 2016", club: "Paderborn", league: "Almanya" },
       { years: "2016 - 2018", club: "Bochum", league: "Almanya" },
@@ -12610,7 +12596,7 @@ export const PLAYERS: Player[] = [
       { years: "2020 - 2021", club: "Boavista", league: "Portekiz", isLoan: true },
       { years: "2021 - 2025", club: "Lille", league: "Fransa" },
       { years: "2025 - 2026", club: "Marseille", league: "Fransa" },
-      { years: "2026", club: "Wolverhampton Wanderers", league: "İngiltere", isLoan: true },
+      { years: "2026", club: "Wolverhampton", league: "İngiltere", isLoan: true },
       { years: "2026 - Günümüz", club: "Marseille", league: "Fransa" },
     ],
   },
@@ -12809,7 +12795,7 @@ export const PLAYERS: Player[] = [
     flag: "🇫🇷",
     position: "Kaleci",
     birthYear: 1985,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Emekli",
     hint: "Marsilya formasıyla 600'den fazla maça çıkan kulüp efsanesi ve 2018 Dünya Şampiyonu tecrübeli kaleci.",
     career: [
       { years: "2005 - 2007", club: "Le Havre", league: "Fransa" },
@@ -12923,8 +12909,8 @@ export const PLAYERS: Player[] = [
       { years: "2019 - 2020", club: "Southampton", league: "İngiltere", isLoan: true },
       { years: "2020 - 2021", club: "Fortuna Düsseldorf", league: "Almanya", isLoan: true },
       { years: "2021 - 2025", club: "Lens", league: "Fransa" },
-      { years: "2025", club: "Tottenham Hotspur", league: "İngiltere", isLoan: true },
-      { years: "2025 - 2026", club: "Tottenham Hotspur", league: "İngiltere" },
+      { years: "2025", club: "Tottenham", league: "İngiltere", isLoan: true },
+      { years: "2025 - 2026", club: "Tottenham", league: "İngiltere" },
       { years: "2026 - Günümüz", club: "Sunderland", league: "İngiltere", isLoan: true },
     ],
   },
@@ -13281,7 +13267,7 @@ export const PLAYERS: Player[] = [
     position: "Orta Saha",
     birthYear: 2001,
     currentStatus: "Crystal Palace",
-    hint: "Jurriën Timber'ın ikizi, Utrecht sonrası Feyenoord'un şampiyon orta sahasının dinamosu ve kaptanı.",
+    hint: "İkizi de profesyonel futbolcu; Utrecht sonrası Feyenoord'un şampiyon orta sahasının dinamosu ve kaptanı.",
     career: [
       { years: "2020 - 2021", club: "Jong Ajax", league: "Hollanda" },
       { years: "2021 - 2022", club: "Utrecht", league: "Hollanda" },
@@ -13769,7 +13755,7 @@ export const PLAYERS: Player[] = [
     flag: "🇭🇷",
     position: "Defans",
     birthYear: 1992,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Osijek",
     hint: "Rangers formasıyla İskoçya şampiyonluğu yaşayan ve Hırvatistan Milli Takımı'nda oynayan tecrübeli sol bek.",
     career: [
       { years: "2012 - 2013", club: "Bijelo Brdo", league: "Hırvatistan" },
@@ -13790,12 +13776,12 @@ export const PLAYERS: Player[] = [
     flag: "🇵🇹",
     position: "Defans",
     birthYear: 2001,
-    currentStatus: "Al Wasl",
+    currentStatus: "Al-Wasl",
     hint: "Boavista'dan Trabzonspor'a transfer olan, tempolu ve hücuma katkı veren genç Portekizli sağ bek.",
     career: [
       { years: "2020 - 2024", club: "Boavista", league: "Portekiz" },
       { years: "2024 - 2025", club: "Trabzonspor", league: "Türkiye" },
-      { years: "2025 - Günümüz", club: "Al Wasl", league: "Birleşik Arap Emirlikleri" },
+      { years: "2025 - Günümüz", club: "Al-Wasl", league: "Birleşik Arap Emirlikleri" },
     ],
   },
   {
@@ -13832,7 +13818,7 @@ export const PLAYERS: Player[] = [
       { years: "2016 - 2019", club: "Atlético Mineiro", league: "Brezilya" },
       { years: "2018 - 2019", club: "Kauno Žalgiris", league: "Litvanya", isLoan: true },
       { years: "2019 - 2020", club: "OFI Girit", league: "Yunanistan" },
-      { years: "2020 - 2022", club: "Al Wasl", league: "Birleşik Arap Emirlikleri" },
+      { years: "2020 - 2022", club: "Al-Wasl", league: "Birleşik Arap Emirlikleri" },
       { years: "2021 - 2022", club: "Gaziantep FK", league: "Türkiye", isLoan: true },
       { years: "2022 - 2023", club: "Gaziantep FK", league: "Türkiye" },
       { years: "2023 - 2025", club: "Başakşehir", league: "Türkiye" },
@@ -14077,7 +14063,7 @@ export const PLAYERS: Player[] = [
     currentStatus: "Fatih Karagümrük",
     hint: "Stuttgart altyapısından gelip Çaykur Rizespor, Yeni Malatya ve Sivasspor formalarıyla ligin en deneyimli yerli savunmacılarından olan oyuncu.",
     career: [
-      { years: "2012 - 2015", club: "VfB Stuttgart", league: "Almanya" },
+      { years: "2012 - 2015", club: "Stuttgart", league: "Almanya" },
       { years: "2015 - 2019", club: "Çaykur Rizespor", league: "Türkiye" },
       { years: "2019 - 2020", club: "Yeni Malatyaspor", league: "Türkiye" },
       { years: "2020 - 2021", club: "Sivasspor", league: "Türkiye" },
@@ -14661,7 +14647,7 @@ export const PLAYERS: Player[] = [
     career: [
       { years: "1987 - 1989", club: "Real Valladolid", league: "İspanya" },
       { years: "1989 - 2003", club: "Real Madrid", league: "İspanya" },
-      { years: "2003 - 2004", club: "Al Rayyan", league: "Katar" },
+      { years: "2003 - 2004", club: "Al-Rayyan", league: "Katar" },
       { years: "2004 - 2005", club: "Bolton Wanderers", league: "İngiltere" },
     ],
   },
@@ -15856,7 +15842,7 @@ export const PLAYERS: Player[] = [
       { years: "1998 - 2000", club: "Trabzonspor", league: "Türkiye" },
       { years: "2000 - 2002", club: "Gaziantepspor", league: "Türkiye" },
       { years: "2002 - 2006", club: "Trabzonspor", league: "Türkiye" },
-      { years: "2006 - 2010", club: "Zenit Saint Petersburg", league: "Rusya" },
+      { years: "2006 - 2010", club: "Zenit", league: "Rusya" },
       { years: "2010", club: "Rubin Kazan", league: "Rusya" },
       { years: "2010 - 2011", club: "Beşiktaş", league: "Türkiye" },
       { years: "2011", club: "Ankaragücü", league: "Türkiye" },
@@ -16233,7 +16219,7 @@ export const PLAYERS: Player[] = [
     hint: "Strasbourg ve Angers formalarıyla Ligue 1'de goller atan, Kasımpaşa sonrası Kayserispor hücumunda oynayan Kamerunlu forvet.",
     career: [
       { years: "2011 - 2014", club: "Nice", league: "Fransa" },
-      { years: "2013 - 2014", club: "St Mirren", league: "İskoçya", isLoan: true },
+      { years: "2013 - 2014", club: "St. Mirren", league: "İskoçya", isLoan: true },
       { years: "2014 - 2018", club: "Strasbourg", league: "Fransa" },
       { years: "2018 - 2022", club: "Angers", league: "Fransa" },
       { years: "2022 - 2023", club: "Kasımpaşa", league: "Türkiye" },
@@ -16549,7 +16535,7 @@ export const PLAYERS: Player[] = [
     flag: "🇩🇰",
     position: "Kaleci",
     birthYear: 1986,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Emekli",
     hint: "Leicester City ile 2016'da peri masalı gibi bir Premier Lig şampiyonluğu kazanan, Danimarka kalesinde babasının izinden giden efsane kaleci.",
     career: [
       { years: "2005 - 2009", club: "Manchester City", league: "İngiltere" },
@@ -16592,7 +16578,7 @@ export const PLAYERS: Player[] = [
       { years: "2020 - 2022", club: "Groningen", league: "Hollanda" },
       { years: "2022 - 2024", club: "Celta Vigo", league: "İspanya" },
       { years: "2024 - 2025", club: "Wolverhampton", league: "İngiltere", isLoan: true },
-      { years: "2025 - 2026", club: "Wolverhampton Wanderers", league: "İngiltere" },
+      { years: "2025 - 2026", club: "Wolverhampton", league: "İngiltere" },
       { years: "2026 - Günümüz", club: "Crystal Palace", league: "İngiltere" },
     ],
   },
@@ -16665,7 +16651,7 @@ export const PLAYERS: Player[] = [
     flag: "🇧🇪",
     position: "Defans",
     birthYear: 1987,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Emekli",
     hint: "Tottenham'da 8 sezon stoper liderliği yapan ve Belçika Milli Takımı tarihinin en çok forma giyen oyuncusu olan solak savunmacı.",
     career: [
       { years: "2006 - 2012", club: "Ajax", league: "Hollanda" },
@@ -16682,7 +16668,7 @@ export const PLAYERS: Player[] = [
     flag: "🇧🇪",
     position: "Defans",
     birthYear: 1989,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Emekli",
     hint: "Ajax, Atletico Madrid ve Tottenham'da oynayan, Royal Antwerp'e 90+4'te attığı golle tarihi şampiyonluk getiren tecrübeli stoper.",
     career: [
       { years: "2008 - 2013", club: "Ajax", league: "Hollanda" },
@@ -16700,7 +16686,7 @@ export const PLAYERS: Player[] = [
     flag: "🇫🇮",
     position: "Forvet",
     birthYear: 1990,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Emekli",
     hint: "Norwich City'yi Premier Lig'e taşıyan ve kulüp efsanesi olan, Finlandiya Milli Takımı tarihinin en golcü santrforu.",
     career: [
       { years: "2006 - 2008", club: "KTP", league: "Finlandiya" },
@@ -16849,7 +16835,7 @@ export const PLAYERS: Player[] = [
       { years: "2011 - 2014", club: "Beşiktaş", league: "Türkiye" },
       { years: "2014 - 2015", club: "Cesena", league: "İtalya" },
       { years: "2015", club: "Kuban Krasnodar", league: "Rusya" },
-      { years: "2015 - 2016", club: "Anzhi Makhachkala", league: "Rusya" },
+      { years: "2015 - 2016", club: "Anzhi", league: "Rusya" },
       { years: "2016", club: "Hannover 96", league: "Almanya" },
       { years: "2016 - 2017", club: "AEK Atina", league: "Yunanistan" },
       { years: "2017 - 2018", club: "Hajduk Split", league: "Hırvatistan" },
@@ -17235,7 +17221,7 @@ export const PLAYERS: Player[] = [
     hint: "1990 Dünya Kupası ve Euro 1996 şampiyonu, Inter, Monaco, Tottenham ve Bayern Münih formaları giymiş Alman gol makinesi.",
     career: [
       { years: "1981 - 1984", club: "Stuttgarter Kickers", league: "Almanya" },
-      { years: "1984 - 1989", club: "VfB Stuttgart", league: "Almanya" },
+      { years: "1984 - 1989", club: "Stuttgart", league: "Almanya" },
       { years: "1989 - 1992", club: "Inter", league: "İtalya" },
       { years: "1992 - 1994", club: "Monaco", league: "Fransa" },
       { years: "1994 - 1995", club: "Tottenham", league: "İngiltere" },
@@ -17567,7 +17553,7 @@ export const PLAYERS: Player[] = [
     position: "Defans",
     birthYear: 1984,
     currentStatus: "Emekli",
-    hint: "Galatasaray akademisinden çıkıp 15 yıl aralıksız sarı-kırmızılı formayı giyerek 15 kupa kazanan 'Sabri Reyiz'.",
+    hint: "Galatasaray akademisinden çıkıp 15 yıl aralıksız sarı-kırmızılı formayı giyerek 15 kupa kazanan 'Reyiz'.",
     career: [
       { years: "2002 - 2017", club: "Galatasaray", league: "Türkiye" },
       { years: "2017 - 2018", club: "Göztepe", league: "Türkiye" },
@@ -17763,7 +17749,7 @@ export const PLAYERS: Player[] = [
     flag: "🇩🇪",
     position: "Defans",
     birthYear: 1988,
-    currentStatus: "Serbest Oyuncu",
+    currentStatus: "Emekli",
     hint: "2014 Dünya Kupası şampiyonu, Borussia Dortmund ve Bayern Münih efsanesi Alman stoper.",
     career: [
       { years: "2007 - 2009", club: "Bayern Münih", league: "Almanya" },
@@ -18415,7 +18401,7 @@ export const PLAYERS: Player[] = [
     position: "Forvet",
     birthYear: 1969,
     currentStatus: "Emekli",
-    hint: "'Aziz Pierre' lakabıyla Fenerbahçe'yi 2004 ve 2005'te şampiyon yapan, serbest vuruşların efsane ismi.",
+    hint: "Fenerbahçe'yi 2004 ve 2005'te şampiyon yapan, serbest vuruşların efsane ismi.",
     career: [
       { years: "1989 - 1991", club: "RBC Roosendaal", league: "Hollanda" },
       { years: "1991 - 1995", club: "NAC Breda", league: "Hollanda" },
@@ -18473,19 +18459,38 @@ export const PLAYERS: Player[] = [
 // ⚡ ÖN BELLEKLENMİŞ VE OPTİMİZE EDİLMİŞ HAVUZLAR (O(1) Anında Erişim)
 // =========================================================================
 
-export const SUPER_LIG_PLAYERS: Player[] = PLAYERS.filter((p) =>
+/**
+ * Soru olarak sorulabilecek futbolcular. Tek kulüplü kariyerde açılacak ipucu
+ * kalmadığından bu oyuncular sorulmaz; aramada ve tahminde yine çıkarlar.
+ */
+export const GUESSABLE_PLAYERS: Player[] = PLAYERS.filter((p) => p.career.length >= 2);
+
+export const SUPER_LIG_PLAYERS: Player[] = GUESSABLE_PLAYERS.filter((p) =>
   p.career.some((c) => c.league === "Türkiye")
 );
 
-export const WORLD_PLAYERS: Player[] = PLAYERS.filter(
+export const WORLD_PLAYERS: Player[] = GUESSABLE_PLAYERS.filter(
   (p) => !p.career.some((c) => c.league === "Türkiye") || p.career.length > 2
 );
 
-export const POOL_COUNTS = {
-  ALL: PLAYERS.length,
-  SUPER_LIG: SUPER_LIG_PLAYERS.length,
-  WORLD: WORLD_PLAYERS.length,
-} as const;
+const SPECIAL_LETTERS: Record<string, string> = {
+  ı: "i", ø: "o", ł: "l", đ: "d", ð: "d", þ: "th", ß: "ss", æ: "ae", œ: "oe",
+};
+
+/**
+ * Aramayı aksan ve Türkçe harf farkından bağımsız yapar:
+ * "icardi" → İcardi, "modric" → Modrić, "gundogan" → Gündoğan
+ */
+export function normalizeForSearch(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[ıøłđðþßæœ]/g, (letter) => SPECIAL_LETTERS[letter])
+    .replace(/[’'`.-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 // Arama motoru için önceden normalize edilmiş ultra hızlı indeks
 export interface IndexedPlayerItem {
@@ -18495,7 +18500,5 @@ export interface IndexedPlayerItem {
 
 export const INDEXED_SEARCH_PLAYERS: IndexedPlayerItem[] = PLAYERS.map((player) => ({
   player,
-  searchKey: `${player.name.toLocaleLowerCase("tr")} ${
-    player.fullName ? player.fullName.toLocaleLowerCase("tr") : ""
-  }`,
+  searchKey: normalizeForSearch(`${player.name} ${player.fullName ?? ""}`),
 }));

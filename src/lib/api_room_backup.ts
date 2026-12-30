@@ -1,3 +1,4 @@
+// 1v1 oda API'sinin asıl kodu. src/app/api/room/route.server.ts buradan dışa aktarır; silmeyin.
 import { NextRequest, NextResponse } from "next/server";
 import { multiplayerStore } from "@/lib/multiplayerStore";
 
@@ -30,7 +31,7 @@ export async function GET(req: NextRequest) {
   // 🛡️ Hile koruması: İstemciye sadece anonimleştirilmiş güvenli oda nesnesi gönderilir
   return NextResponse.json(
     {
-      room: multiplayerStore.sanitizeRoomForClient(room),
+      room: multiplayerStore.sanitizeRoomForClient(room, playerId),
       serverTime: Date.now(),
     },
     { headers: NO_CACHE_HEADERS }
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
       }
       return NextResponse.json(
         {
-          room: multiplayerStore.sanitizeRoomForClient(res.room),
+          room: multiplayerStore.sanitizeRoomForClient(res.room, res.playerId),
           playerId: res.playerId,
           serverTime: Date.now(),
         },
@@ -69,7 +70,7 @@ export async function POST(req: NextRequest) {
       }
       return NextResponse.json(
         {
-          room: multiplayerStore.sanitizeRoomForClient(res.room),
+          room: multiplayerStore.sanitizeRoomForClient(res.room, res.playerId),
           playerId: res.playerId,
           serverTime: Date.now(),
         },
@@ -88,7 +89,7 @@ export async function POST(req: NextRequest) {
       }
       return NextResponse.json(
         {
-          room: multiplayerStore.sanitizeRoomForClient(res.room),
+          room: multiplayerStore.sanitizeRoomForClient(res.room, playerId),
           isCorrect: res.isCorrect,
           serverTime: Date.now(),
         },
@@ -107,7 +108,7 @@ export async function POST(req: NextRequest) {
       }
       return NextResponse.json(
         {
-          room: multiplayerStore.sanitizeRoomForClient(res.room),
+          room: multiplayerStore.sanitizeRoomForClient(res.room, playerId),
           serverTime: Date.now(),
         },
         { headers: NO_CACHE_HEADERS }
@@ -125,11 +126,23 @@ export async function POST(req: NextRequest) {
       }
       return NextResponse.json(
         {
-          room: multiplayerStore.sanitizeRoomForClient(res.room),
+          room: multiplayerStore.sanitizeRoomForClient(res.room, playerId),
           serverTime: Date.now(),
         },
         { headers: NO_CACHE_HEADERS }
       );
+    }
+
+    if (action === "leave") {
+      const { code, playerId } = body;
+      if (!code || !playerId) {
+        return NextResponse.json({ error: "Eksik parametre" }, { status: 400, headers: NO_CACHE_HEADERS });
+      }
+      const res = await multiplayerStore.leaveRoom(code, playerId);
+      return NextResponse.json(res, {
+        status: "error" in res ? 400 : 200,
+        headers: NO_CACHE_HEADERS,
+      });
     }
 
     if (action === "rematch") {
@@ -143,7 +156,7 @@ export async function POST(req: NextRequest) {
       }
       return NextResponse.json(
         {
-          room: multiplayerStore.sanitizeRoomForClient(room),
+          room: multiplayerStore.sanitizeRoomForClient(room, playerId),
           serverTime: Date.now(),
         },
         { headers: NO_CACHE_HEADERS }
@@ -161,7 +174,7 @@ export async function POST(req: NextRequest) {
       }
       return NextResponse.json(
         {
-          room: multiplayerStore.sanitizeRoomForClient(res.room),
+          room: multiplayerStore.sanitizeRoomForClient(res.room, playerId),
           serverTime: Date.now(),
         },
         { headers: NO_CACHE_HEADERS }

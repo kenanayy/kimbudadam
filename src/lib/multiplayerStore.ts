@@ -1,10 +1,10 @@
 import { MultiplayerRoom, MultiplayerPlayer } from "@/types/multiplayer";
-import { PLAYERS } from "@/data/players";
+import { getFame } from "@/data/fame";
+import { PLAYERS, GUESSABLE_PLAYERS } from "@/data/players";
 import { getStore } from "@netlify/blobs";
 
 // Next.js dev reloads ve serverless process'lerde kaybolmaması için globalThis kullanımı
 declare global {
-  // eslint-disable-next-line no-var
   var __multiplayer_rooms: Map<string, MultiplayerRoom> | undefined;
 }
 
@@ -26,34 +26,106 @@ function getBlobStore() {
   }
 }
 
+interface LoadedRoom {
+  room: MultiplayerRoom;
+  /** Kaydederken aranacak koşul: okuduğumuz sürüm hâlâ güncel mi? */
+  condition: SaveCondition;
+}
+
+type SaveCondition = { onlyIfMatch: string } | { onlyIfNew: true } | undefined;
+
 /**
- * Odayı önce Netlify Blobs'tan, bulunamazsa yerel RAM'den getirir
+ * Odayı önce Netlify Blobs'tan, bulunamazsa yerel RAM'den getirir.
+ * Varsayılan "eventual" okuma eski veri döndürebildiği için (kurulan oda diğer
+ * oyuncuya "bulunamadı" görünür) önce "strong" okuma denenir.
  */
-async function fetchRoom(code: string): Promise<MultiplayerRoom | null> {
+async function loadRoom(code: string): Promise<LoadedRoom | null> {
   const cleanCode = sanitizeInput(code, 6).toUpperCase();
+  if (!cleanCode) return null;
+
   const store = getBlobStore();
   if (store) {
-    try {
-      const room = await store.get(cleanCode, { type: "json" });
-      if (room && typeof room === "object" && "code" in room) {
-        memoryRooms.set(cleanCode, room as MultiplayerRoom);
-        return room as MultiplayerRoom;
+    for (const consistency of ["strong", "eventual"] as const) {
+      try {
+        const entry = await store.getWithMetadata(cleanCode, { type: "json", consistency });
+        if (entry?.data && typeof entry.data === "object" && "code" in entry.data) {
+          return {
+            room: entry.data as MultiplayerRoom,
+            // Etiket gelmezse çakışma denetlenemez; koşulsuz yazılır
+            condition: entry.etag ? { onlyIfMatch: entry.etag } : undefined,
+          };
+        }
+        break; // Okuma başarılı ama oda yok
+      } catch {
+        // Bu okuma türü desteklenmiyorsa sıradakini dene
       }
-    } catch {}
+    }
   }
-  return memoryRooms.get(cleanCode) || null;
+
+  const memoryRoom = memoryRooms.get(cleanCode);
+  if (memoryRoom && isExpired(memoryRoom)) return null;
+  return memoryRoom ? { room: memoryRoom, condition: { onlyIfNew: true } } : null;
 }
 
 /**
- * Odayı hem yerel RAM'e hem de Netlify Blobs'a yazar (Kalıcı Senkronizasyon)
+ * Odayı kaydeder. Oda okunduktan sonra başka bir istek onu değiştirdiyse
+ * üzerine yazmaz ve false döner.
  */
-async function persistRoom(room: MultiplayerRoom): Promise<void> {
-  memoryRooms.set(room.code, room);
+async function saveRoom(room: MultiplayerRoom, condition: SaveCondition): Promise<boolean> {
   const store = getBlobStore();
   if (store) {
     try {
-      await store.setJSON(room.code, room);
-    } catch {}
+      const { modified } = await store.setJSON(room.code, room, condition);
+      if (!modified) return false;
+    } catch {
+      // Blobs erişilemiyorsa RAM ile devam et
+    }
+  }
+  memoryRooms.set(room.code, room);
+  return true;
+}
+
+/**
+ * Odayı okur, değiştirir ve kaydeder. İki oyuncu aynı anda işlem yaparsa güncel
+ * odayla yeniden dener; böylece tahmin, gol veya emoji kaybolmaz.
+ * `change` hata metni döndürürse hiçbir şey kaydedilmez.
+ */
+async function updateRoom(
+  code: string,
+  change: (room: MultiplayerRoom) => { error: string } | void
+): Promise<{ room: MultiplayerRoom } | { error: string }> {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const loaded = await loadRoom(code);
+    if (!loaded) return { error: "Oda bulunamadı" };
+
+    const failure = change(loaded.room);
+    if (failure) return failure;
+
+    if (await saveRoom(loaded.room, loaded.condition)) return { room: loaded.room };
+    await new Promise((resolve) => setTimeout(resolve, 40 + Math.random() * 120));
+  }
+  return { error: "Sunucu yoğun, lütfen tekrar deneyin" };
+}
+
+/** Oyuncunun bu odadaki rolünü bulur */
+function findRole(room: MultiplayerRoom, playerId: string): "host" | "guest" | null {
+  if (!playerId) return null;
+  if (room.host.id === playerId) return "host";
+  if (room.guest?.id === playerId) return "guest";
+  return null;
+}
+
+const NOT_IN_ROOM = { error: "Geçersiz veya yetkisiz oyuncu kimliği" };
+
+/** Turu bitirir, golü yazar ve sıradaki geçişi zamanlar */
+function endRound(room: MultiplayerRoom, winnerId: string | null, notice: string): void {
+  room.status = "ROUND_OVER";
+  room.roundWinnerId = winnerId;
+  room.transitionAt = Date.now() + 3500; // 3.5 saniye sonra sonraki tura geç
+  room.actionNotice = notice;
+  if (winnerId) {
+    if (room.host.id === winnerId) room.host.score += 1;
+    else if (room.guest?.id === winnerId) room.guest.score += 1;
   }
 }
 
@@ -78,8 +150,15 @@ function sanitizeInput(str: unknown, maxLen: number = 20): string {
  * 5 adet rastgele futbolcu seçer
  */
 function pickRandomPlayerIds(count: number = 5): string[] {
-  const shuffled = [...PLAYERS].sort(() => 0.5 - Math.random());
-  return shuffled.slice(0, count).map((p) => p.id);
+  // 1v1 süreli olduğu için yalnızca meraklısının bildiği futbolcular sorulmaz
+  const pool = GUESSABLE_PLAYERS.filter((p) => getFame(p.id) <= 3);
+  const size = Math.min(count, pool.length);
+  // Fisher-Yates: her futbolcunun çıkma ihtimali eşit olur
+  for (let i = 0; i < size; i++) {
+    const j = i + Math.floor(Math.random() * (pool.length - i));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, size).map((p) => p.id);
 }
 
 /**
@@ -97,7 +176,7 @@ async function generateRoomCode(): Promise<string> {
     for (let i = 0; i < 2; i++) {
       code += numbers.charAt(Math.floor(Math.random() * numbers.length));
     }
-    const existing = await fetchRoom(code);
+    const existing = await loadRoom(code);
     if (!existing) {
       return code;
     }
@@ -107,43 +186,89 @@ async function generateRoomCode(): Promise<string> {
   return "M" + Math.random().toString(36).substring(2, 7).toUpperCase();
 }
 
+const ROOM_IDLE_LIMIT_MS = 60 * 60 * 1000;
+const OPPONENT_AWAY_MS = 25 * 1000;
+
+/** Son 1 saattir hiçbir oyuncunun uğramadığı oda terk edilmiş sayılır */
+function isExpired(room: MultiplayerRoom): boolean {
+  const lastActive = Math.max(
+    room.createdAt,
+    room.host?.lastActive || 0,
+    room.guest?.lastActive || 0
+  );
+  return Date.now() - lastActive > ROOM_IDLE_LIMIT_MS;
+}
+
+async function deleteRoom(code: string): Promise<void> {
+  memoryRooms.delete(code);
+  try {
+    await getBlobStore()?.delete(code);
+  } catch {}
+}
+
 /**
- * Eski veya terk edilmiş odaları temizler (Bellek şişme koruması)
+ * Terk edilmiş odaları siler. Her yeni odada depodan rastgele birkaç oda denetlenir;
+ * böylece istek yavaşlamaz ve eski odalar zamanla tamamen temizlenir.
  */
 async function cleanupExpiredRooms() {
-  const now = Date.now();
+  const codes = new Set<string>();
   for (const [code, room] of memoryRooms.entries()) {
-    // 1 saatten eski veya beklemede kalıp 15 dakikadır hareketsiz odaları sil
-    const isOld = now - room.createdAt > 60 * 60 * 1000;
-    const isInactive =
-      (room.status === "WAITING" || room.status === "GAME_OVER") &&
-      now - (room.host.lastActive || room.createdAt) > 15 * 60 * 1000;
-
-    if (isOld || isInactive) {
-      memoryRooms.delete(code);
-      const store = getBlobStore();
-      if (store) {
-        try {
-          await store.delete(code);
-        } catch {}
-      }
-    }
+    if (isExpired(room)) codes.add(code);
   }
+  await Promise.all([...codes].map(deleteRoom));
+
+  const store = getBlobStore();
+  if (!store) return;
+  try {
+    const { blobs } = await store.list();
+    const sample = blobs.sort(() => Math.random() - 0.5).slice(0, 12);
+    await Promise.all(
+      sample.map(async ({ key }) => {
+        const room = (await store.get(key, { type: "json" })) as MultiplayerRoom | null;
+        if (room && isExpired(room)) await deleteRoom(key);
+      })
+    );
+  } catch {}
 }
 
 /**
  * 🛡️ HİLE KORUMASI: İstemciye giden oda verisini sansürler
+ * Oyuncu kimliği parola gibidir: herkese yalnızca kendi kimliği gönderilir, rakibinki
+ * "host" / "guest" olarak görünür. Aksi halde rakibin adına oynanabilir.
  * Tur devam ederken gizli futbolcu kimliği (ID, İsim, Fotoğraf) asla istemciye gönderilmez!
  * Yalnızca o turun kulüp transfer rotası gönderilir.
  */
-export function sanitizeRoomForClient(rawRoom: MultiplayerRoom): MultiplayerRoom {
+export function sanitizeRoomForClient(rawRoom: MultiplayerRoom, viewerId?: string): MultiplayerRoom {
   const targetId = rawRoom.playerIds?.[rawRoom.currentRoundIndex];
   const targetPlayer = PLAYERS.find((p) => p.id === targetId);
 
   const isRoundFinished = rawRoom.status === "ROUND_OVER" || rawRoom.status === "GAME_OVER";
 
+  const { host, guest } = rawRoom;
+  const toPublicId = (id: string): string => {
+    if (id === viewerId) return id;
+    if (id === host.id) return "host";
+    if (id === guest?.id) return "guest";
+    return "unknown";
+  };
+  const viewerRole = viewerId ? findRole(rawRoom, viewerId) : null;
+  const opponent = viewerRole === "host" ? guest : viewerRole === "guest" ? host : null;
+
   return {
     ...rawRoom,
+    host: { ...host, id: toPublicId(host.id) },
+    guest: guest ? { ...guest, id: toPublicId(guest.id) } : null,
+    roundWinnerId: rawRoom.roundWinnerId ? toPublicId(rawRoom.roundWinnerId) : null,
+    recentGuesses: (rawRoom.recentGuesses || []).map((g) => ({
+      ...g,
+      playerId: toPublicId(g.playerId),
+    })),
+    latestReaction: rawRoom.latestReaction && {
+      ...rawRoom.latestReaction,
+      senderId: toPublicId(rawRoom.latestReaction.senderId),
+    },
+    rematchVotes: rawRoom.rematchVotes.map(toPublicId),
+    isOpponentAway: Boolean(opponent && Date.now() - opponent.lastActive > OPPONENT_AWAY_MS),
     // playerIds dizisi ASLA istemciye sızdırılmaz!
     playerIds: isRoundFinished ? [targetId || ""] : [],
     // O anki turun kariyeri (CareerTimeline için anonim liste)
@@ -176,7 +301,7 @@ export const multiplayerStore = {
 
     let code = cleanCustomCode;
     if (code) {
-      const existing = await fetchRoom(code);
+      const existing = await loadRoom(code);
       if (existing) {
         return { error: `"${code}" kodlu oda zaten mevcut! Başka bir kod seçin veya boş bırakın.` };
       }
@@ -184,7 +309,7 @@ export const multiplayerStore = {
       code = await generateRoomCode();
     }
 
-    const hostId = "p_" + Math.random().toString(36).substring(2, 9);
+    const hostId = "p_" + crypto.randomUUID();
     const playerIds = pickRandomPlayerIds(5);
 
     const host: MultiplayerPlayer = {
@@ -213,7 +338,9 @@ export const multiplayerStore = {
       createdAt: Date.now(),
     };
 
-    await persistRoom(newRoom);
+    if (!(await saveRoom(newRoom, { onlyIfNew: true }))) {
+      return { error: "Bu oda kodu az önce alındı, lütfen tekrar deneyin." };
+    }
     return { room: newRoom, playerId: hostId };
   },
 
@@ -221,36 +348,29 @@ export const multiplayerStore = {
    * Mevcut bir odaya katılır
    */
   async joinRoom(code: string, guestName: string): Promise<{ room: MultiplayerRoom; playerId: string } | { error: string }> {
-    const cleanCode = sanitizeInput(code, 6).toUpperCase();
-    const cleanGuestName = sanitizeInput(guestName, 20) || "2. Oyuncu";
-
-    const room = await fetchRoom(cleanCode);
-
-    if (!room) {
-      return { error: "Oda bulunamadı! Lütfen kodu kontrol edin." };
-    }
-
-    if (room.guest && room.guest.id) {
-      return { error: "Bu oda maalesef dolu! (2/2 oyuncu)" };
-    }
-
-    const guestId = "p_" + Math.random().toString(36).substring(2, 9);
     const guest: MultiplayerPlayer = {
-      id: guestId,
-      name: cleanGuestName,
+      id: "p_" + crypto.randomUUID(),
+      name: sanitizeInput(guestName, 20) || "2. Oyuncu",
       score: 0,
       isReady: true,
       lastActive: Date.now(),
     };
 
-    room.guest = guest;
-    room.status = "STARTING";
-    room.actionNotice = `${guest.name} odaya katıldı! Maç birazdan başlıyor...`;
-    room.roundStartTime = Date.now();
-    room.transitionAt = Date.now() + 2500; // 2.5 saniye sonra PLAYING durumuna geç
+    const res = await updateRoom(code, (room) => {
+      if (room.guest?.id) return { error: "Bu oda maalesef dolu! (2/2 oyuncu)" };
+      room.guest = guest;
+      room.status = "STARTING";
+      room.actionNotice = `${guest.name} odaya katıldı! Maç birazdan başlıyor...`;
+      room.roundStartTime = Date.now();
+      room.transitionAt = Date.now() + 2500; // 2.5 saniye sonra PLAYING durumuna geç
+    });
 
-    await persistRoom(room);
-    return { room, playerId: guestId };
+    if ("error" in res) {
+      return res.error === "Oda bulunamadı"
+        ? { error: "Oda bulunamadı! Lütfen kodu kontrol edin." }
+        : res;
+    }
+    return { room: res.room, playerId: guest.id };
   },
 
   /**
@@ -335,52 +455,24 @@ export const multiplayerStore = {
    * Odanın durumunu sorgular (Heartbeat / Polling)
    */
   async getRoom(code: string, playerId?: string): Promise<MultiplayerRoom | null> {
-    const cleanCode = sanitizeInput(code, 6).toUpperCase();
-    const room = await fetchRoom(cleanCode);
-    if (!room) return null;
+    const loaded = await loadRoom(code);
+    if (!loaded) return null;
+    const { room, condition } = loaded;
 
-    let needsSave = false;
+    // Her sorguda yazmak rakibin hamlesiyle çakışır; aktifliği 10 sn'de bir kaydet
+    const role = playerId ? findRole(room, playerId) : null;
+    const me = role ? room[role] : null;
+    const needsHeartbeat = Boolean(me && Date.now() - me.lastActive > 10000);
+    if (me && needsHeartbeat) me.lastActive = Date.now();
 
-    // Oyuncunun aktiflik zamanını güncelle
-    if (playerId) {
-      if (room.host.id === playerId) {
-        room.host.lastActive = Date.now();
-        needsSave = true;
-      }
-      if (room.guest?.id === playerId) {
-        room.guest.lastActive = Date.now();
-        needsSave = true;
-      }
-    }
-
-    // Durum senkronizasyonu
     const stateChanged = this.syncRoomState(room);
-    if (stateChanged || needsSave) {
-      await persistRoom(room);
+    if (stateChanged || needsHeartbeat) {
+      if (!(await saveRoom(room, condition))) {
+        // Oda bu arada değişti: güncel halini döndür
+        return (await loadRoom(code))?.room ?? room;
+      }
     }
 
-    return room;
-  },
-
-  /**
-   * Turu bitirir ve sıradaki tura veya maç sonuna hazırlar
-   */
-  async finishRound(code: string, winnerId: string | null, notice: string): Promise<MultiplayerRoom | null> {
-    const cleanCode = sanitizeInput(code, 6).toUpperCase();
-    const room = await fetchRoom(cleanCode);
-    if (!room || room.status !== "PLAYING") return null;
-
-    room.status = "ROUND_OVER";
-    room.roundWinnerId = winnerId;
-    room.transitionAt = Date.now() + 3500; // 3.5 saniye sonra sonraki tura geç
-    room.actionNotice = notice;
-
-    if (winnerId) {
-      if (room.host.id === winnerId) room.host.score += 1;
-      if (room.guest && room.guest.id === winnerId) room.guest.score += 1;
-    }
-
-    await persistRoom(room);
     return room;
   },
 
@@ -392,227 +484,173 @@ export const multiplayerStore = {
     playerId: string,
     guessedPlayerId: string
   ): Promise<{ room: MultiplayerRoom; isCorrect: boolean } | { error: string }> {
-    const cleanCode = sanitizeInput(code, 6).toUpperCase();
     const cleanPlayerId = sanitizeInput(playerId, 40);
     const cleanGuessedId = sanitizeInput(guessedPlayerId, 60);
-
-    const room = await fetchRoom(cleanCode);
-    if (!room) return { error: "Oda bulunamadı" };
-
-    // Yetkili oyuncu doğrulaması
-    const isHost = room.host.id === cleanPlayerId;
-    const isGuest = Boolean(room.guest && room.guest.id === cleanPlayerId);
-    if (!isHost && !isGuest) {
-      return { error: "Geçersiz veya yetkisiz oyuncu kimliği" };
-    }
-
-    // Önce durum senkronizasyonu yap (Süre dolduysa durumu günceller)
-    this.syncRoomState(room);
-
-    if (room.status !== "PLAYING") return { error: "Oyun şu anda tahmin kabul etmiyor" };
-
-    const targetPlayerId = room.playerIds[room.currentRoundIndex];
-    const targetPlayer = PLAYERS.find((p) => p.id === targetPlayerId);
     const guessedPlayer = PLAYERS.find((p) => p.id === cleanGuessedId);
+    if (!guessedPlayer) return { error: "Futbolcu bulunamadı" };
 
-    const playerName = isHost ? room.host.name : (room.guest?.name || "Rakip");
+    let isCorrect = false;
 
-    // Güçlendirilmiş ve esnek eşleşme:
-    // 1. Doğrudan ID eşleşmesi
-    // 2. Oyuncu adı eşleşmesi
-    // 3. Varsa tam isim (fullName) eşleşmesi
-    const isCorrect =
-      Boolean(cleanGuessedId && targetPlayerId) &&
-      (cleanGuessedId.trim().toLowerCase() === targetPlayerId.trim().toLowerCase() ||
-        (Boolean(guessedPlayer && targetPlayer) &&
-          guessedPlayer!.name.trim().toLowerCase() === targetPlayer!.name.trim().toLowerCase()) ||
-        (Boolean(guessedPlayer && targetPlayer && guessedPlayer!.fullName) &&
-          guessedPlayer!.fullName!.trim().toLowerCase() === targetPlayer!.name.trim().toLowerCase()));
+    const res = await updateRoom(code, (room) => {
+      const role = findRole(room, cleanPlayerId);
+      if (!role) return NOT_IN_ROOM;
 
-    const guessedPlayerName = guessedPlayer?.name || cleanGuessedId;
+      // Önce durum senkronizasyonu yap (Süre dolduysa durumu günceller)
+      this.syncRoomState(room);
+      if (room.status !== "PLAYING") return { error: "Oyun şu anda tahmin kabul etmiyor" };
 
-    const guessEvent = {
-      id: "g_" + Math.random().toString(36).substring(2, 9),
-      playerId: cleanPlayerId,
-      playerName,
-      guessedPlayerName,
-      isCorrect,
-      timestamp: Date.now(),
-    };
+      const player = room[role]!;
+      isCorrect = guessedPlayer.id === room.playerIds[room.currentRoundIndex];
 
-    if (!room.recentGuesses) {
-      room.recentGuesses = [];
-    }
-    room.recentGuesses = [guessEvent, ...room.recentGuesses].slice(0, 10);
+      room.recentGuesses = [
+        {
+          id: "g_" + Math.random().toString(36).substring(2, 9),
+          playerId: cleanPlayerId,
+          playerName: player.name,
+          guessedPlayerName: guessedPlayer.name,
+          isCorrect,
+          timestamp: Date.now(),
+        },
+        ...(room.recentGuesses || []),
+      ].slice(0, 10);
+      player.lastGuess = guessedPlayer.name;
+      player.isCorrect = isCorrect;
 
-    if (isHost) {
-      room.host.lastGuess = guessedPlayerName;
-      room.host.isCorrect = isCorrect;
-    } else if (room.guest) {
-      room.guest.lastGuess = guessedPlayerName;
-      room.guest.isCorrect = isCorrect;
-    }
+      if (isCorrect) {
+        endRound(room, cleanPlayerId, `⚽ GOOOOL! ${player.name} doğru bildi: ${guessedPlayer.name}`);
+      } else {
+        room.actionNotice = `${player.name} yanlış tahmin yaptı: "${guessedPlayer.name}"`;
+      }
+    });
 
-    if (isCorrect) {
-      // DOĞRU BİLDİ - GOL!
-      await this.finishRound(
-        cleanCode,
-        cleanPlayerId,
-        `⚽ GOOOOL! ${playerName} doğru bildi: ${targetPlayer?.name || guessedPlayerName}`
-      );
-      return { room, isCorrect: true };
-    } else {
-      // YANLIŞ TAHMİN
-      room.actionNotice = `${playerName} yanlış tahmin yaptı: "${guessedPlayerName}"`;
-      await persistRoom(room);
-      return { room, isCorrect: false };
-    }
+    return "error" in res ? res : { room: res.room, isCorrect };
   },
 
   /**
    * Pes etme / Turu terk etme
    */
   async forfeitRound(code: string, playerId: string): Promise<{ room: MultiplayerRoom } | { error: string }> {
-    const cleanCode = sanitizeInput(code, 6).toUpperCase();
     const cleanPlayerId = sanitizeInput(playerId, 40);
 
-    const room = await fetchRoom(cleanCode);
-    if (!room) return { error: "Oda bulunamadı" };
+    return updateRoom(code, (room) => {
+      const role = findRole(room, cleanPlayerId);
+      if (!role) return NOT_IN_ROOM;
 
-    const isHost = room.host.id === cleanPlayerId;
-    const isGuest = Boolean(room.guest && room.guest.id === cleanPlayerId);
-    if (!isHost && !isGuest) {
-      return { error: "Geçersiz veya yetkisiz oyuncu kimliği" };
-    }
+      this.syncRoomState(room);
+      if (room.status !== "PLAYING") return { error: "Oyun şu anda aktif değil" };
 
-    this.syncRoomState(room);
-    if (room.status !== "PLAYING") return { error: "Oyun şu anda aktif değil" };
+      const opponent = role === "host" ? room.guest : room.host;
+      const target = PLAYERS.find((p) => p.id === room.playerIds[room.currentRoundIndex]);
+      endRound(
+        room,
+        opponent?.id || null,
+        `🏳️ ${room[role]!.name} pes etti! Golü alan: ${opponent?.name || "Rakip"}. Doğru cevap: ${target?.name || ""}`
+      );
+    });
+  },
 
-    const forfeiterName = isHost ? room.host.name : (room.guest?.name || "Oyuncu");
-    const opponentId = isHost ? (room.guest?.id || null) : room.host.id;
-    const opponentName = isHost ? (room.guest?.name || "Rakip") : room.host.name;
+  /**
+   * Oyuncu maçtan çıkar: rakip bunu hemen görür, süren maçı kazanır.
+   * Rakip henüz gelmediyse veya o da çıktıysa oda silinir.
+   */
+  async leaveRoom(code: string, playerId: string): Promise<{ ok: true } | { error: string }> {
+    const cleanPlayerId = sanitizeInput(playerId, 40);
+    let isRoomEmpty = false;
 
-    const targetPlayerId = room.playerIds[room.currentRoundIndex];
-    const targetPlayer = PLAYERS.find((p) => p.id === targetPlayerId);
+    const res = await updateRoom(code, (room) => {
+      const role = findRole(room, cleanPlayerId);
+      if (!role) return NOT_IN_ROOM;
 
-    await this.finishRound(
-      cleanCode,
-      opponentId,
-      `🏳️ ${forfeiterName} pes etti! Gol ${opponentName}'e yazıldı. Doğru cevap: ${targetPlayer?.name || ""}`
-    );
-
-    return { room };
+      isRoomEmpty = !room.guest || Boolean(room.leftRole && room.leftRole !== role);
+      room.leftRole ??= role;
+      if (room.status !== "GAME_OVER") {
+        const opponent = role === "host" ? room.guest : room.host;
+        room.status = "GAME_OVER";
+        room.transitionAt = undefined;
+        room.actionNotice = `🏆 ${room[role]!.name} maçtan ayrıldı. Kazanan: ${opponent?.name || "Rakip"}`;
+      }
+    });
+    if ("error" in res) return res;
+    if (isRoomEmpty) await deleteRoom(res.room.code);
+    return { ok: true };
   },
 
   /**
    * Pas geçildiğinde sıradaki kulübü açar
    */
   async skipPass(code: string, playerId: string): Promise<{ room: MultiplayerRoom } | { error: string }> {
-    const cleanCode = sanitizeInput(code, 6).toUpperCase();
     const cleanPlayerId = sanitizeInput(playerId, 40);
 
-    const room = await fetchRoom(cleanCode);
-    if (!room) return { error: "Oda bulunamadı" };
+    return updateRoom(code, (room) => {
+      const role = findRole(room, cleanPlayerId);
+      if (!role) return NOT_IN_ROOM;
 
-    const isHost = room.host.id === cleanPlayerId;
-    const isGuest = Boolean(room.guest && room.guest.id === cleanPlayerId);
-    if (!isHost && !isGuest) {
-      return { error: "Geçersiz veya yetkisiz oyuncu kimliği" };
-    }
+      this.syncRoomState(room);
+      if (room.status !== "PLAYING") return { error: "Şu an pas geçilemez" };
 
-    if (room.status !== "PLAYING") return { error: "Şu an pas geçilemez" };
-
-    const targetPlayerId = room.playerIds[room.currentRoundIndex];
-    const targetPlayer = PLAYERS.find((p) => p.id === targetPlayerId);
-    const maxClubs = targetPlayer?.career.length || 6;
-
-    if (room.revealedClubCount < maxClubs) {
-      room.revealedClubCount += 1;
-    }
-
-    const playerName = isHost ? room.host.name : (room.guest?.name || "Rakip");
-
-    room.actionNotice = `${playerName} pas geçti (+1 Kulüp Açıldı)`;
-    await persistRoom(room);
-    return { room };
+      const target = PLAYERS.find((p) => p.id === room.playerIds[room.currentRoundIndex]);
+      room.revealedClubCount = Math.min(room.revealedClubCount + 1, target?.career.length || 6);
+      room.actionNotice = `${room[role]!.name} pas geçti (+1 Kulüp Açıldı)`;
+    });
   },
 
   /**
    * Rövanş isteği
    */
   async requestRematch(code: string, playerId: string): Promise<MultiplayerRoom | null> {
-    const cleanCode = sanitizeInput(code, 6).toUpperCase();
     const cleanPlayerId = sanitizeInput(playerId, 40);
 
-    const room = await fetchRoom(cleanCode);
-    if (!room) return null;
+    const res = await updateRoom(code, (room) => {
+      const role = findRole(room, cleanPlayerId);
+      if (!role) return NOT_IN_ROOM;
+      if (room.status !== "GAME_OVER") return; // Rövanş zaten başladı
+      if (room.leftRole) return { error: "Rakip maçtan ayrıldı" };
 
-    const isHost = room.host.id === cleanPlayerId;
-    const isGuest = Boolean(room.guest && room.guest.id === cleanPlayerId);
-    if (!isHost && !isGuest) return null;
+      if (!room.rematchVotes.includes(cleanPlayerId)) room.rematchVotes.push(cleanPlayerId);
 
-    if (!room.rematchVotes.includes(cleanPlayerId)) {
-      room.rematchVotes.push(cleanPlayerId);
-    }
+      if (room.rematchVotes.length < 2) {
+        room.actionNotice = `${room[role]!.name} rövanş istiyor! (1/2)`;
+        return;
+      }
 
-    // Her iki oyuncu da rövanş istediyse maçı sıfırla ve yeniden başlat
-    if (room.rematchVotes.length >= 2) {
+      // Her iki oyuncu da istedi: maçı sıfırla ve yeniden başlat
+      for (const player of [room.host, room.guest]) {
+        if (!player) continue;
+        player.score = 0;
+        player.lastGuess = undefined;
+        player.isCorrect = undefined;
+      }
       room.playerIds = pickRandomPlayerIds(5);
       room.currentRoundIndex = 0;
       room.revealedClubCount = 1;
       room.roundWinnerId = null;
       room.recentGuesses = [];
       room.rematchVotes = [];
-      room.host.score = 0;
-      room.host.lastGuess = undefined;
-      room.host.isCorrect = undefined;
-      if (room.guest) {
-        room.guest.score = 0;
-        room.guest.lastGuess = undefined;
-        room.guest.isCorrect = undefined;
-      }
       room.status = "PLAYING";
       room.transitionAt = undefined;
       room.roundStartTime = Date.now();
       room.actionNotice = "🔥 RÖVANŞ BAŞLADI! 1. Tur!";
-    } else {
-      const who = isHost ? room.host.name : (room.guest?.name || "Rakip");
-      room.actionNotice = `${who} rövanş istiyor! (1/2)`;
-    }
+    });
 
-    await persistRoom(room);
-    return room;
+    return "error" in res ? null : res.room;
   },
 
   /**
    * Canlı emoji reaksiyonu gönderir (Emoji Whitelist korumalı)
    */
   async sendReaction(code: string, playerId: string, emoji: string): Promise<{ room: MultiplayerRoom } | { error: string }> {
-    const cleanCode = sanitizeInput(code, 6).toUpperCase();
     const cleanPlayerId = sanitizeInput(playerId, 40);
-    const safeEmoji = ALLOWED_EMOJIS.has(emoji) ? emoji : "⚽";
 
-    const room = await fetchRoom(cleanCode);
-    if (!room) return { error: "Oda bulunamadı" };
-
-    const isHost = room.host.id === cleanPlayerId;
-    const isGuest = Boolean(room.guest && room.guest.id === cleanPlayerId);
-    if (!isHost && !isGuest) {
-      return { error: "Geçersiz veya yetkisiz oyuncu kimliği" };
-    }
-
-    const senderName = isHost ? room.host.name : (room.guest?.name || "Rakip");
-
-    const reaction = {
-      id: "r_" + Math.random().toString(36).substring(2, 9),
-      senderId: cleanPlayerId,
-      senderName,
-      emoji: safeEmoji,
-      timestamp: Date.now(),
-    };
-
-    room.latestReaction = reaction;
-    await persistRoom(room);
-    return { room };
+    return updateRoom(code, (room) => {
+      const role = findRole(room, cleanPlayerId);
+      if (!role) return NOT_IN_ROOM;
+      room.latestReaction = {
+        id: "r_" + Math.random().toString(36).substring(2, 9),
+        senderId: cleanPlayerId,
+        senderName: room[role]!.name,
+        emoji: ALLOWED_EMOJIS.has(emoji) ? emoji : "⚽",
+        timestamp: Date.now(),
+      };
+    });
   },
 };

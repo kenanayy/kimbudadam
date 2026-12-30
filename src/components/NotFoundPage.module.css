@@ -1,0 +1,8 @@
+.wrap { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 32px max(20px, 9vw); }
+.code { display: flex; font: 900 min(30vw, 250px)/0.95 var(--font-cut), sans-serif; filter: var(--lift); }
+.code span { display: block; padding: 0.13em 0.12em 0.04em; background: var(--paper); color: var(--ink); clip-path: polygon(3% 0, 100% 4%, 96% 100%, 0 96%); rotate: -3deg; font-stretch: 78%; }
+.code span:nth-child(2) { background: var(--note); font-stretch: 105%; rotate: 4deg; }
+.code span:nth-child(3) { background: #c0281f; color: #fff; font-stretch: 66%; rotate: -2deg; }
+.title { margin-top: 30px; font: 800 clamp(30px, 6vw, 60px)/1 var(--font-cut), sans-serif; font-stretch: 82%; letter-spacing: -0.02em; text-wrap: balance; }
+.text { max-width: 34ch; margin: 14px 0 24px; font-size: 18px; line-height: 1.45; }
+.home { background: var(--note); color: var(--ink); }

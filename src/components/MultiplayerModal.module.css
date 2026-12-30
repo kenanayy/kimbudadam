@@ -1,0 +1,13 @@
+.ticket { padding: 16px; background: var(--note); }
+.ticket span { font-size: 15px; font-weight: 700; }
+.ticket strong { display: block; margin: 4px 0 6px; font: 900 68px/0.95 var(--font-cut), sans-serif; font-stretch: 92%; letter-spacing: 0.02em; user-select: all; }
+.ticket p { font-size: 15px; line-height: 1.4; }
+.waiting { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 600; }
+.spin { flex: none; animation: spin 900ms linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+.tabs { display: flex; border-bottom: 2px solid var(--ink); }
+.tabs button { flex: 1; min-height: 48px; font-size: 16px; font-weight: 700; color: var(--soft); cursor: pointer; }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.tabs button:focus-visible { outline: 3px solid var(--thread); outline-offset: -4px; }
+.code { font: 800 24px/1 var(--font-cut), sans-serif; text-transform: uppercase; }
+.code::placeholder { font: 600 17px/1 var(--font-text), sans-serif; text-transform: none; }

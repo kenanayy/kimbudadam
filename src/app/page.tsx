@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { PLAYERS, SUPER_LIG_PLAYERS, WORLD_PLAYERS } from "@/data/players";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useDocumentLang, useLang } from "@/i18n";
 import { DIFFICULTY_CONFIGS } from "@/data/difficulty";
 import { Player, GuessResult, Difficulty, Category, GameStats } from "@/types/player";
 import { CareerTimeline } from "@/components/CareerTimeline";
@@ -10,12 +10,14 @@ import { HintCard } from "@/components/HintCard";
 import { GuessHistory } from "@/components/GuessHistory";
 import { ResultModal } from "@/components/ResultModal";
 import { MainMenu } from "@/components/MainMenu";
-import { FootballPitchBackground } from "@/components/FootballPitchBackground";
-import { GameLogo } from "@/components/GameLogo";
-import { PlayerAvatar } from "@/components/PlayerAvatar";
+import { TopBar } from "@/components/TopBar";
+import { Polaroid } from "@/components/Polaroid";
 import { JokerConsole } from "@/components/JokerConsole";
+import { MultiplayerModal } from "@/components/MultiplayerModal";
+import { MultiplayerMatch } from "@/components/MultiplayerMatch";
 import { DailyGameView } from "@/components/DailyGameView";
 import { DailyResultModal } from "@/components/DailyResultModal";
+import { MultiplayerRoom } from "@/types/multiplayer";
 import { DailyGameResult, DailyStats } from "@/types/daily";
 import {
   getDailyChallengeInfo,
@@ -23,22 +25,23 @@ import {
   getDailyStats,
 } from "@/utils/dailyChallenge";
 import { getPlayerJerseyNumber } from "@/data/playerJerseys";
+import { getJokerCost, getPool, getRoundScore } from "@/utils/gameBalance";
 import { soundManager } from "@/utils/sound";
-import {
-  Volume2,
-  VolumeX,
-  Flame,
-  RotateCcw,
-  ArrowLeft,
-  ArrowRight,
-  Sparkles,
-  Skull,
-  Sun,
-  Moon,
-} from "lucide-react";
+import { Flame, RotateCcw, ArrowRight } from "lucide-react";
+import ui from "@/components/ui.module.css";
+import s from "@/components/game.module.css";
+import bar from "@/components/MenuBar.module.css";
+
+// next.config.ts içinde ayarlanır; itch.io paketinde kapalıdır
+const MULTIPLAYER_ENABLED = process.env.NEXT_PUBLIC_MULTIPLAYER === "1";
+
+// Tahmin veya joker kullanılmış, henüz bitmemiş tur varsa "1" olur
+const OPEN_ROUND_KEY = "football_guess_open_round";
 
 export default function FootballerGuessPage() {
-  const [view, setView] = useState<"MENU" | "GAME" | "DAILY">("MENU");
+  const { t, d, hint } = useLang();
+  useDocumentLang("Kim Bu Adam? - Futbolcu Tahmin Oyunu");
+  const [view, setView] = useState<"MENU" | "GAME" | "MULTIPLAYER" | "DAILY">("MENU");
   const [difficulty, setDifficulty] = useState<Difficulty>("ORTA");
   const [category, setCategory] = useState<Category>("ALL");
   const [targetPlayer, setTargetPlayer] = useState<Player | null>(null);
@@ -57,6 +60,7 @@ export default function FootballerGuessPage() {
     try {
       const savedTheme = localStorage.getItem("football_guess_theme") as "light" | "dark" | null;
       if (savedTheme === "dark" || savedTheme === "light") {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- kayıtlı tercih yalnızca tarayıcıda okunabilir
         setTheme(savedTheme);
         if (savedTheme === "dark") {
           document.documentElement.classList.add("dark");
@@ -97,12 +101,16 @@ export default function FootballerGuessPage() {
     player: Player;
   } | null>(null);
 
+  // ⚡ Canlı Multiplayer Durumları
+  const [isMultiplayerOpen, setIsMultiplayerOpen] = useState<boolean>(false);
+  const [multiplayerRoom, setMultiplayerRoom] = useState<MultiplayerRoom | null>(null);
+  const [myPlayerId, setMyPlayerId] = useState<string | null>(null);
+  const [urlRoomCode, setUrlRoomCode] = useState<string>("");
+
   // ⚡ Joker (Can Simidi) Durumları
   const [extraClubUsed, setExtraClubUsed] = useState<boolean>(false);
   const [jerseyUsed, setJerseyUsed] = useState<boolean>(false);
   const [trophyUsed, setTrophyUsed] = useState<boolean>(false);
-  const [revealedJersey, setRevealedJersey] = useState<number | null>(null);
-  const [revealedTrophy, setRevealedTrophy] = useState<string | null>(null);
 
   // İstatistikler
   const [stats, setStats] = useState<GameStats>({
@@ -114,12 +122,58 @@ export default function FootballerGuessPage() {
   });
 
   const activeConfig = DIFFICULTY_CONFIGS[difficulty];
+  const jokersUsed = [extraClubUsed, jerseyUsed, trophyUsed].filter(Boolean).length;
+
+  // Sonuç penceresini geciktiren zamanlayıcı. Yeni tura geçince iptal edilir;
+  // yoksa pencere yeni turda açılıp yeni futbolcunun cevabını gösterir.
+  const resultTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openResultAfter = (ms: number) => {
+    if (resultTimerRef.current) clearTimeout(resultTimerRef.current);
+    resultTimerRef.current = setTimeout(() => setIsModalOpen(true), ms);
+  };
+
+  const hasOpenRound =
+    gameState === "PLAYING" &&
+    targetPlayer !== null &&
+    (guesses.length > 0 || extraClubUsed || jerseyUsed || trophyUsed);
+
+  useEffect(() => {
+    if (!targetPlayer) return;
+    try {
+      if (hasOpenRound) localStorage.setItem(OPEN_ROUND_KEY, "1");
+      else localStorage.removeItem(OPEN_ROUND_KEY);
+    } catch {}
+  }, [hasOpenRound, targetPlayer]);
+
+  // Başlanmış turu yarıda bırakmak kayıp sayılır (seri korunarak kaçılamaz)
+  const abandonOpenRound = () => {
+    if (!hasOpenRound) return;
+    const gamesPlayed = stats.gamesPlayed + 1;
+    setStats({ ...stats, gamesPlayed, streak: 0 });
+    try {
+      localStorage.setItem("football_guess_streak", "0");
+      localStorage.setItem("football_guess_played", gamesPlayed.toString());
+    } catch {}
+  };
+
+  const [confirmSkipFor, setConfirmSkipFor] = useState<string | null>(null);
+  const isConfirmingSkip = hasOpenRound && confirmSkipFor === targetPlayer?.id;
+
+  const handleNewPlayer = () => {
+    if (hasOpenRound && stats.streak > 0 && !isConfirmingSkip) {
+      setConfirmSkipFor(targetPlayer!.id);
+      return;
+    }
+    abandonOpenRound();
+    pickNewPlayer(playedIds, difficulty, category);
+  };
 
   // Local storage'dan verileri yükle
   useEffect(() => {
     try {
       const savedDiff = localStorage.getItem("football_guess_diff") as Difficulty;
       if (savedDiff && DIFFICULTY_CONFIGS[savedDiff]) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- kayıtlı tercih yalnızca tarayıcıda okunabilir
         setDifficulty(savedDiff);
       }
       const savedCat = localStorage.getItem("football_guess_cat") as Category;
@@ -131,6 +185,13 @@ export default function FootballerGuessPage() {
         const isEnabled = savedSound === "1";
         setSoundEnabled(isEnabled);
         soundManager.enabled = isEnabled;
+      }
+      // Sayfa, başlanmış bir turun ortasında yenilendiyse o tur kayıptır
+      if (localStorage.getItem(OPEN_ROUND_KEY) === "1") {
+        const played = parseInt(localStorage.getItem("football_guess_played") || "0", 10);
+        localStorage.setItem("football_guess_played", (played + 1).toString());
+        localStorage.setItem("football_guess_streak", "0");
+        localStorage.removeItem(OPEN_ROUND_KEY);
       }
       const savedStreak = parseInt(localStorage.getItem("football_guess_streak") || "0", 10);
       const savedBest = parseInt(localStorage.getItem("football_guess_best_streak") || "0", 10);
@@ -148,11 +209,39 @@ export default function FootballerGuessPage() {
     } catch {}
   }, []);
 
-  // ⚡ Önceden filtrelenmiş havuz (O(1) Anında Erişim)
-  const getFilteredPool = useCallback((cat: Category) => {
-    if (cat === "SUPER_LIG") return SUPER_LIG_PLAYERS;
-    if (cat === "WORLD") return WORLD_PLAYERS;
-    return PLAYERS;
+  // Davet linki (?oda=AB12) veya yarım kalan 1v1 maç varsa aç
+  useEffect(() => {
+    if (!MULTIPLAYER_ENABLED) return;
+
+    const oda = new URLSearchParams(window.location.search).get("oda");
+    if (oda) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- adres yalnızca tarayıcıda okunabilir
+      setUrlRoomCode(oda.toUpperCase());
+      setIsMultiplayerOpen(true);
+      // Sayfa yenilenince davet penceresi tekrar açılmasın
+      window.history.replaceState(null, "", window.location.pathname);
+      return;
+    }
+
+    const restoreMatch = async () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem("mp_active_session") || "null");
+        if (!saved?.code || !saved?.playerId) return;
+        const res = await fetch(
+          `/api/room?code=${encodeURIComponent(saved.code)}&playerId=${encodeURIComponent(saved.playerId)}`,
+          { cache: "no-store" }
+        );
+        const room: MultiplayerRoom | undefined = res.ok ? (await res.json()).room : undefined;
+        if (room && room.status !== "GAME_OVER") {
+          setMultiplayerRoom(room);
+          setMyPlayerId(saved.playerId);
+          setView("MULTIPLAYER");
+        } else {
+          localStorage.removeItem("mp_active_session");
+        }
+      } catch {}
+    };
+    restoreMatch();
   }, []);
 
   // Yeni futbolcu seçimi
@@ -163,7 +252,7 @@ export default function FootballerGuessPage() {
       cat: Category = category
     ) => {
       const config = DIFFICULTY_CONFIGS[diff];
-      const categoryPool = getFilteredPool(cat);
+      const categoryPool = getPool(cat, diff);
       let pool = categoryPool.filter((p) => !currentPlayed.includes(p.id));
 
       if (pool.length === 0) {
@@ -173,6 +262,7 @@ export default function FootballerGuessPage() {
       const randomIndex = Math.floor(Math.random() * pool.length);
       const chosen = pool[randomIndex];
 
+      if (resultTimerRef.current) clearTimeout(resultTimerRef.current);
       setTargetPlayer(chosen);
       setPlayedIds([...currentPlayed, chosen.id]);
       setGuesses([]);
@@ -184,10 +274,8 @@ export default function FootballerGuessPage() {
       setExtraClubUsed(false);
       setJerseyUsed(false);
       setTrophyUsed(false);
-      setRevealedJersey(null);
-      setRevealedTrophy(null);
     },
-    [difficulty, category, getFilteredPool]
+    [difficulty, category]
   );
 
   // Ana Menüden Oyunu Başlatma
@@ -201,8 +289,26 @@ export default function FootballerGuessPage() {
       localStorage.setItem("football_guess_diff", diff);
       localStorage.setItem("football_guess_cat", cat);
     } catch {}
+    abandonOpenRound();
     pickNewPlayer([], diff, cat);
     setView("GAME");
+  };
+
+  // Canlı 1v1 Maç Başlatma / Ayrılma
+  const handleStartMultiplayerMatch = (room: MultiplayerRoom, playerId: string) => {
+    soundManager.unlock();
+    soundManager.startMusic();
+    setMultiplayerRoom(room);
+    setMyPlayerId(playerId);
+    setIsMultiplayerOpen(false);
+    setView("MULTIPLAYER");
+  };
+
+  const handleLeaveMultiplayerMatch = () => {
+    setMultiplayerRoom(null);
+    setMyPlayerId(null);
+    setUrlRoomCode("");
+    setView("MENU");
   };
 
   const toggleSound = () => {
@@ -219,15 +325,6 @@ export default function FootballerGuessPage() {
     } else {
       soundManager.stopMusic();
     }
-  };
-
-  const handleDifficultyChange = (newDiff: Difficulty) => {
-    if (newDiff === difficulty) return;
-    setDifficulty(newDiff);
-    try {
-      localStorage.setItem("football_guess_diff", newDiff);
-    } catch {}
-    pickNewPlayer(playedIds, newDiff, category);
   };
 
   const handleGuess = (guessedPlayer: Player) => {
@@ -249,10 +346,7 @@ export default function FootballerGuessPage() {
       soundManager.playCorrect();
       setGameState("WON");
 
-      const earned =
-        (activeConfig.maxAttempts - guesses.length) *
-        100 *
-        activeConfig.scoreMultiplier;
+      const earned = getRoundScore(difficulty, newAttemptNumber, jokersUsed);
       const newScore = stats.totalScore + earned;
       const newStreak = stats.streak + 1;
       const newBest = Math.max(stats.bestStreak, newStreak);
@@ -277,7 +371,7 @@ export default function FootballerGuessPage() {
       } catch {}
 
       setRevealedClubCount(targetPlayer.career.length);
-      setTimeout(() => setIsModalOpen(true), 500);
+      openResultAfter(500);
     } else {
       soundManager.playWrong();
       setRevealedClubCount((prev) =>
@@ -301,7 +395,7 @@ export default function FootballerGuessPage() {
         } catch {}
 
         setRevealedClubCount(targetPlayer.career.length);
-        setTimeout(() => setIsModalOpen(true), 600);
+        openResultAfter(600);
       }
     }
   };
@@ -376,8 +470,6 @@ export default function FootballerGuessPage() {
   const handleUseJerseyNumber = () => {
     if (!targetPlayer || gameState !== "PLAYING" || jerseyUsed) return;
     soundManager.playJoker();
-    const jerseyNo = getPlayerJerseyNumber(targetPlayer);
-    setRevealedJersey(jerseyNo);
     setJerseyUsed(true);
   };
 
@@ -385,10 +477,6 @@ export default function FootballerGuessPage() {
   const handleUseTrophyHint = () => {
     if (!targetPlayer || gameState !== "PLAYING" || trophyUsed) return;
     soundManager.playJoker();
-    const trophyText =
-      targetPlayer.hint ||
-      `Kariyerinde ${targetPlayer.career.length} farklı kulüpte forma giydi ve ${targetPlayer.nationality} milli takımında oynadı.`;
-    setRevealedTrophy(trophyText);
     setTrophyUsed(true);
   };
 
@@ -400,12 +488,28 @@ export default function FootballerGuessPage() {
   const remainingAttempts = Math.max(0, activeConfig.maxAttempts - guesses.length);
   const isLastChance = gameState === "PLAYING" && remainingAttempts === 0;
 
+  // 0. CANLI 1v1 MULTIPLAYER GÖRÜNÜMÜ
+  if (view === "MULTIPLAYER" && multiplayerRoom && myPlayerId) {
+    return (
+      <main className={ui.page}>
+        <MultiplayerMatch
+          initialRoom={multiplayerRoom}
+          myPlayerId={myPlayerId}
+          onLeaveMatch={handleLeaveMultiplayerMatch}
+          soundEnabled={soundEnabled}
+          onToggleSound={toggleSound}
+        />
+      </main>
+    );
+  }
+
   // 1. ANA MENÜ GÖRÜNÜMÜ
   if (view === "MENU") {
     return (
       <>
         <MainMenu
           onStartGame={handleStartGame}
+          onOpenMultiplayer={MULTIPLAYER_ENABLED ? () => setIsMultiplayerOpen(true) : undefined}
           onStartDaily={() => {
             soundManager.unlock();
             soundManager.startMusic();
@@ -427,8 +531,14 @@ export default function FootballerGuessPage() {
           onToggleSound={toggleSound}
           theme={theme}
           onToggleTheme={toggleTheme}
-          totalPlayersCount={PLAYERS.length}
         />
+        {isMultiplayerOpen && (
+          <MultiplayerModal
+            onClose={() => setIsMultiplayerOpen(false)}
+            onStartMatch={handleStartMultiplayerMatch}
+            initialCode={urlRoomCode}
+          />
+        )}
         {dailyModalData && (
           <DailyResultModal
             isOpen={isDailyResultModalOpen}
@@ -467,195 +577,153 @@ export default function FootballerGuessPage() {
   // 2. OYUN GÖRÜNÜMÜ
   if (!targetPlayer) {
     return (
-      <div className="min-h-screen bg-[#f8fafc] dark:bg-slate-950 flex items-center justify-center text-slate-500 font-mono text-xs">
-        yükleniyor...
+      <div className={s.loading}>
+        {t("yükleniyor...")}
       </div>
     );
   }
 
   return (
-    <main className="relative min-h-screen text-slate-800 dark:text-slate-100 font-sans overflow-x-hidden pb-12">
-      {/* Gerçek Renkleriyle Futbol Sahası (Fixed Arka Plan) */}
-      <FootballPitchBackground />
+    <main className={ui.page}>
+      <TopBar
+        backLabel={t("Menü")}
+        onBack={() => setView("MENU")}
+        soundEnabled={soundEnabled}
+        onToggleSound={toggleSound}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      >
+        <span className={bar.score}>
+          {t("{n} p", { n: stats.totalScore })}
+          <span className={bar.streak}>
+            <Flame size={16} aria-hidden="true" />
+            {stats.streak}
+          </span>
+        </span>
+      </TopBar>
 
-      {/* Canlı Stadyum TV Header */}
-      <header className="relative z-10 border-b border-slate-200/90 dark:border-slate-800/90 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl sticky top-0 shadow-xs text-slate-800 dark:text-slate-100">
-        <div className="max-w-3xl mx-auto px-4 h-15 flex items-center justify-between">
-          {/* Menüye Dön Butonu & Logo */}
-          <div className="flex items-center gap-3">
+      <div className={ui.desk}>
+        <section className={s.status}>
+          <Polaroid
+            key={targetPlayer.id}
+            player={targetPlayer}
+            open={gameState !== "PLAYING"}
+            className={s.mugshot}
+          />
+          <div className={s.statusText}>
+            <h2 className={s.name}>
+              {gameState === "PLAYING" ? t("Gizemli Futbolcu") : targetPlayer.name}
+            </h2>
+            <p className={s.meta}>
+              <span>{t(difficulty)}</span>
+              <span>
+                {category === "SUPER_LIG"
+                  ? t("Süper Lig")
+                  : category === "WORLD"
+                  ? t("Dünya & Avrupa")
+                  : t("Tüm Oyuncular")}
+              </span>
+            </p>
             <button
-              onClick={() => setView("MENU")}
-              className="flex items-center gap-1.5 text-xs text-slate-900 dark:text-slate-100 hover:text-black dark:hover:text-white py-1.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer font-bold shadow-2xs"
+              type="button"
+              className={s.skip}
+              onClick={handleNewPlayer}
+              title={
+                hasOpenRound
+                  ? t("Bu tur kayıp sayılır ve serin sıfırlanır")
+                  : t("Farklı bir gizemli futbolcuya geç")
+              }
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 stroke-[2.5]" />
-              <span>Menü</span>
-            </button>
-            <GameLogo size="sm" showText={true} hideTextOnMobile={true} />
-          </div>
-
-          <div className="flex items-center gap-2 text-xs">
-            {/* Puan & Seri */}
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-mono text-[11px] shadow-2xs">
-              <span className="font-extrabold text-slate-950 dark:text-white">{stats.totalScore} p</span>
-              <span className="text-slate-300 dark:text-slate-600">•</span>
-              <div className="flex items-center gap-1 text-amber-600 dark:text-amber-400 font-black">
-                <Flame className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-                <span>{stats.streak}</span>
-              </div>
-            </div>
-
-            {/* Tema Değiştir (Karanlık / Aydınlık Mod) */}
-            <button
-              onClick={toggleTheme}
-              className="p-2 text-slate-800 dark:text-slate-200 hover:text-black dark:hover:text-white rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 transition-all cursor-pointer shadow-2xs"
-              title={theme === "dark" ? "Aydınlık Moda Geç" : "Karanlık Moda Geç"}
-            >
-              {theme === "dark" ? (
-                <Sun className="w-4 h-4 text-amber-400" />
-              ) : (
-                <Moon className="w-4 h-4 text-slate-700" />
-              )}
-            </button>
-
-            {/* Mute Toggle */}
-            <button
-              onClick={toggleSound}
-              className="p-2 text-slate-800 dark:text-slate-200 hover:text-black dark:hover:text-white rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 transition-all cursor-pointer shadow-2xs"
-              title={soundEnabled ? "Sesi Kapat" : "Sesi Aç"}
-            >
-              {soundEnabled ? (
-                <Volume2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-              ) : (
-                <VolumeX className="w-4 h-4 text-slate-500" />
-              )}
+              <RotateCcw size={16} aria-hidden="true" />
+              <span aria-live="polite">{isConfirmingSkip ? t("Serin sıfırlanır, geç?") : t("Yeni Futbolcu")}</span>
             </button>
           </div>
-        </div>
-      </header>
+        </section>
 
-      {/* Main Container */}
-      <div className="relative z-10 max-w-3xl mx-auto px-4 py-5 space-y-4">
-        {/* ======================================================== */}
-        {/* 🏟️ ANA STADYUM KONSOLU (Buzlu Cam & Canlı TV Stili)      */}
-        {/* ======================================================== */}
-        <section className="relative z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-xl shadow-slate-950/10 space-y-4">
-          {/* 1. ÜST SCOREBOARD / FUTBOLCU & HAK GÖSTERGESİ */}
-          <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-100 dark:border-slate-800">
-            <div className="flex items-center gap-3.5 min-w-0">
-              {/* Futbolcu Avatarı: Mobilde kompakt (md), masaüstünde geniş (lg) */}
-              <div className="shrink-0 sm:hidden">
-                <PlayerAvatar
-                  player={targetPlayer}
-                  size="md"
-                  isMystery={gameState === "PLAYING"}
-                />
-              </div>
-              <div className="shrink-0 hidden sm:block">
-                <PlayerAvatar
-                  player={targetPlayer}
-                  size="lg"
-                  isMystery={gameState === "PLAYING"}
-                />
-              </div>
-
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span
-                    className={`text-[10px] font-mono font-black uppercase tracking-wider px-2 py-0.5 rounded-full border ${
-                      difficulty === "EFSANE"
-                        ? "text-purple-950 bg-purple-100 border-purple-300 shadow-2xs"
-                        : difficulty === "ZOR"
-                        ? "text-rose-950 bg-rose-100 border-rose-300 shadow-2xs"
-                        : difficulty === "ORTA"
-                        ? "text-amber-950 bg-amber-100 border-amber-300 shadow-2xs"
-                        : "text-emerald-950 bg-emerald-100 border-emerald-300 shadow-2xs"
-                    }`}
-                  >
-                    {difficulty}
-                  </span>
-                  <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 font-bold truncate">
-                    {category === "SUPER_LIG"
-                      ? "Süper Lig"
-                      : category === "WORLD"
-                      ? "Dünya & Avrupa"
-                      : "Tüm Oyuncular"}
-                  </span>
-                </div>
-
-                <h2 className="text-base sm:text-xl font-black text-slate-950 dark:text-white tracking-tight truncate mt-0.5">
-                  {gameState === "PLAYING" ? "Gizemli Futbolcu" : targetPlayer.name}
-                </h2>
-
-                <p className="text-xs text-slate-600 dark:text-slate-400 font-medium truncate">
-                  {gameState === "PLAYING"
-                    ? isLastChance
-                      ? "🔥 Son tahmin hakkınız!"
-                      : `${remainingAttempts} tahmin hakkı kaldı`
-                    : gameState === "WON"
-                    ? "✓ Tebrikler, Doğru Tahmin!"
-                    : "✗ Bu tur tamamlandı"}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-col items-end gap-2 shrink-0">
-              {/* Hak Göstergesi */}
-              <div className="flex items-center gap-1 bg-slate-100/90 dark:bg-slate-950/80 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs">
-                <span className="text-[10px] font-mono font-bold text-slate-600 dark:text-slate-400 mr-1 hidden sm:inline">
-                  Hak:
-                </span>
-                {isLastChance ? (
-                  <div className="flex items-center gap-1 px-0.5">
-                    <div className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping shadow-2xs" />
-                    <span className="text-[10px] font-mono font-black text-amber-700 dark:text-amber-400 tracking-wider">
-                      SON HAK
-                    </span>
-                  </div>
-                ) : (
-                  Array.from({ length: activeConfig.maxAttempts }).map((_, i) => (
-                    <div
-                      key={i}
-                      className={`h-2.5 rounded-full transition-all duration-200 ${
-                        i < remainingAttempts
-                          ? "w-3 bg-emerald-500 shadow-2xs"
-                          : "w-1.5 bg-slate-300 dark:bg-slate-700"
-                      }`}
-                      title={`${i + 1}. Hak`}
-                    />
-                  ))
-                )}
-              </div>
-
-              <button
-                onClick={() => pickNewPlayer(playedIds, difficulty, category)}
-                className="flex items-center gap-1 text-[11px] font-bold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white py-1 px-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer shadow-2xs"
-                title="Farklı bir gizemli futbolcuya geç"
-              >
-                <RotateCcw className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                <span>Yeni Futbolcu</span>
-              </button>
-            </div>
-          </div>
-
-          {/* 2. TRANSFER ROTASI (KONSOL İÇİNDE GÖMÜLÜ) */}
+        <section>
           <CareerTimeline
             career={targetPlayer.career}
             revealedCount={revealedClubCount}
             isGameOver={gameState !== "PLAYING"}
             showLeague={activeConfig.showLeague}
-            embedded={true}
+            showYears={activeConfig.showYears}
           />
+        </section>
 
-          {/* ⚡ JOKER KONSOLU (CAN SİMİTLERİ) */}
-          {gameState === "PLAYING" && (
-            difficulty === "EFSANE" ? (
-              <div className="w-full bg-purple-50/80 dark:bg-purple-950/50 border border-purple-200/90 dark:border-purple-800/70 rounded-2xl p-2.5 text-center text-xs font-mono font-bold text-purple-950 dark:text-purple-200 flex items-center justify-center gap-2 shadow-2xs">
-                <Skull className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                <span>Efsane Mod: Bu seviyede taktiksel jokerler ve ipuçları kapalıdır!</span>
-              </div>
+        <div className={ui.aside}>
+          <section className={`${ui.note} ${ui.raised}`}>
+            <div className={s.tries}>
+              <p>
+                {gameState === "PLAYING"
+                  ? isLastChance
+                    ? t("Son tahmin hakkınız!")
+                    : t("{n} tahmin hakkı kaldı", { n: remainingAttempts })
+                  : gameState === "WON"
+                  ? t("✓ Tebrikler, Doğru Tahmin!")
+                  : t("✗ Bu tur tamamlandı")}
+              </p>
+              {isLastChance ? (
+                <b className={s.last}>{t("SON HAK")}</b>
+              ) : (
+                <span className={s.dots}>
+                  <span>{t("Hak:")}</span>
+                  {Array.from({ length: activeConfig.maxAttempts }, (_, i) => (
+                    <i key={i} data-used={i >= remainingAttempts} title={t("{n}. Hak", { n: i + 1 })} />
+                  ))}
+                </span>
+              )}
+            </div>
+
+            {gameState === "PLAYING" ? (
+              <PlayerSearch
+                guessedPlayerIds={guessedPlayerIds}
+                disabled={gameState !== "PLAYING"}
+                onGuess={handleGuess}
+                onSkip={handleSkip}
+                onGiveUp={handleGiveUp}
+                isLastChance={isLastChance}
+                canSkip={
+                  gameState === "PLAYING" &&
+                  guesses.length < activeConfig.maxAttempts
+                }
+              />
+            ) : (
+              <>
+                <h3 className={ui.title}>{targetPlayer.name}</h3>
+                <p className={s.about}>
+                  {d(targetPlayer.position)} • {d(targetPlayer.nationality)} {targetPlayer.flag} ({d(targetPlayer.currentStatus)})
+                </p>
+                <div className={ui.row}>
+                  <button
+                    type="button"
+                    className={ui.btn}
+                    onClick={() => pickNewPlayer(playedIds, difficulty, category)}
+                  >
+                    {t("Sıradaki")}
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className={`${ui.btn} ${ui.alt}`}
+                    onClick={() => setIsModalOpen(true)}
+                    title={t("Detaylı sonuç kartını aç")}
+                  >
+                    {t("Detay")}
+                  </button>
+                </div>
+              </>
+            )}
+          </section>
+
+          {gameState === "PLAYING" &&
+            (difficulty === "EFSANE" ? (
+              <p className={s.banner}>
+                {t("Efsane Mod: Bu seviyede taktiksel jokerler ve ipuçları kapalıdır!")}
+              </p>
             ) : (
               <JokerConsole
                 difficulty={difficulty}
+                cost={getJokerCost(difficulty)}
                 disabled={gameState !== "PLAYING"}
                 canRevealClub={revealedClubCount < targetPlayer.career.length}
                 onUseExtraClub={handleUseExtraClub}
@@ -664,99 +732,53 @@ export default function FootballerGuessPage() {
                 extraClubUsed={extraClubUsed}
                 jerseyUsed={jerseyUsed}
                 trophyUsed={trophyUsed}
-                revealedJerseyNumber={revealedJersey}
-                revealedTrophyHint={revealedTrophy}
+                hasJerseyNumber={getPlayerJerseyNumber(targetPlayer) !== null}
+                jerseyNumber={getPlayerJerseyNumber(targetPlayer)}
+                birthYear={targetPlayer.birthYear}
+                revealedTrophyHint={
+                  trophyUsed
+                    ? hint(targetPlayer) ||
+                      t("Kariyerinde {n} farklı kulüpte forma giydi ve {country} milli takımında oynadı.", {
+                        n: targetPlayer.career.length,
+                        country: d(targetPlayer.nationality),
+                      })
+                    : null
+                }
               />
-            )
-          )}
+            ))}
 
-          {/* 3. ARAMA VE TAHMİN KONSOLU VEYA TUR SONU BİLDİRİMİ */}
-          {gameState !== "PLAYING" ? (
-            <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-950 text-white p-4 rounded-2xl border border-slate-700 shadow-lg flex items-center justify-between gap-3 animate-in fade-in duration-200">
-              <div className="flex items-center gap-3.5 min-w-0">
-                <PlayerAvatar player={targetPlayer} size="md" isMystery={false} className="shadow-lg shrink-0 ring-2 ring-emerald-400" />
-                <div className="min-w-0">
-                  <div className="text-[10px] uppercase font-mono font-black tracking-wider text-emerald-400 flex items-center gap-1">
-                    <Sparkles className="w-3 h-3" />
-                    <span>{gameState === "WON" ? "Doğru Tahmin!" : "Gizemli Futbolcu"}</span>
-                  </div>
-                  <h3 className="text-base sm:text-lg font-black truncate text-white drop-shadow-sm">
-                    {targetPlayer.name}
-                  </h3>
-                  <p className="text-xs text-slate-300 font-medium truncate">
-                    {targetPlayer.position} • {targetPlayer.nationality} {targetPlayer.flag} ({targetPlayer.currentStatus})
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  onClick={() => setIsModalOpen(true)}
-                  className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white font-bold text-xs border border-slate-700 transition-all cursor-pointer hidden sm:flex items-center gap-1"
-                  title="Detaylı sonuç kartını aç"
-                >
-                  <span>Detay</span>
-                </button>
-                <button
-                  onClick={() => pickNewPlayer(playedIds, difficulty, category)}
-                  className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-[0_0_20px_rgba(52,211,153,0.4)] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
-                >
-                  <span>Sıradaki</span>
-                  <ArrowRight className="w-4 h-4 stroke-[3]" />
-                </button>
-              </div>
-            </div>
-          ) : (
-            <PlayerSearch
-              allPlayers={PLAYERS}
-              guessedPlayerIds={guessedPlayerIds}
-              disabled={gameState !== "PLAYING"}
-              onGuess={handleGuess}
-              onSkip={handleSkip}
-              onGiveUp={handleGiveUp}
-              isLastChance={isLastChance}
-              canSkip={
-                gameState === "PLAYING" &&
-                guesses.length < activeConfig.maxAttempts
-              }
-            />
-          )}
-        </section>
-
-        {/* 4. İPUÇLARI & TAHMİN GEÇMİŞİ (ALT PANEL) */}
-        <div className="relative z-10 space-y-4">
           <HintCard
             player={targetPlayer}
             attemptCount={guesses.length}
             isGameOver={gameState !== "PLAYING"}
             difficulty={difficulty}
           />
-
-          <GuessHistory
-            guesses={guesses}
-            maxAttempts={activeConfig.maxAttempts}
-            targetPlayer={targetPlayer}
-            difficulty={difficulty}
-          />
         </div>
 
-        {/* Result Dialog Modal */}
-        <ResultModal
-          isOpen={isModalOpen}
-          isWon={gameState === "WON"}
-          player={targetPlayer}
-          attemptsUsed={guesses.length}
+        <GuessHistory
+          guesses={guesses}
           maxAttempts={activeConfig.maxAttempts}
-          streak={stats.streak}
+          targetPlayer={targetPlayer}
           difficulty={difficulty}
-          onNextRound={() => pickNewPlayer(playedIds, difficulty, category)}
-          onClose={() => setIsModalOpen(false)}
-          onGoMenu={() => {
-            setIsModalOpen(false);
-            setView("MENU");
-          }}
         />
       </div>
+
+      <ResultModal
+        isOpen={isModalOpen}
+        isWon={gameState === "WON"}
+        player={targetPlayer}
+        attemptsUsed={guesses.length}
+        maxAttempts={activeConfig.maxAttempts}
+        streak={stats.streak}
+        score={gameState === "WON" ? getRoundScore(difficulty, guesses.length, jokersUsed) : 0}
+        difficulty={difficulty}
+        onNextRound={() => pickNewPlayer(playedIds, difficulty, category)}
+        onClose={() => setIsModalOpen(false)}
+        onGoMenu={() => {
+          setIsModalOpen(false);
+          setView("MENU");
+        }}
+      />
     </main>
   );
 }

@@ -1,4 +1,4 @@
-import { Player, GuessResult } from "@/types/player";
+import { Player } from "@/types/player";
 
 export interface DailyGuessItem {
   playerId: string;
@@ -38,8 +38,14 @@ export interface DailyStats {
 export interface DailyChallengeInfo {
   dateStr: string;
   dayNumber: number;
-  formattedDate: string;
   player: Player;
   nextMidnightMs: number;
 }
 
+
+// Günün oyunu bitmeden saklanan durum
+export interface DailyProgress {
+  dateStr: string;
+  guesses: DailyGameResult["guesses"];
+  revealedClubCount: number;
+}

@@ -1,0 +1,51 @@
+.bar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 4px max(8px, env(safe-area-inset-right)) 4px 16px;
+  background: #1b1a17;
+  color: #fff;
+  font-family: var(--font-text), sans-serif;
+}
+.name { font-size: 15px; font-weight: 700; line-height: 1.1; }
+.tools { display: flex; align-items: center; margin-left: auto; }
+/* Dar telefonda düğmelere yer kalsın; oyunun adı hemen altta büyük yazıyor */
+@media (max-width: 479px) {
+  .name { display: none; }
+}
+.score { display: flex; gap: 10px; margin-right: 6px; font-size: 15px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.streak { display: inline-flex; align-items: center; gap: 3px; color: #ffe469; }
+.tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 140ms;
+}
+.tool:active { color: #ffe469; }
+.tool:focus-visible { outline: 3px solid #ffe469; outline-offset: -3px; }
+.label { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .tool:hover { color: #ffe469; }
+}
+@media (min-width: 1024px) {
+  .bar { padding-inline: max(40px, calc((100vw - 1480px) / 2)); }
+  .label { display: inline; }
+  .tools { gap: 8px; }
+  .score { margin-right: 18px; }
+}
+.lead { display: flex; align-items: center; gap: 18px; margin-left: -10px; }
+.brand { display: none; font: 800 20px/1 var(--font-cut), sans-serif; font-stretch: 80%; }
+@media (min-width: 640px) {
+  .brand { display: inline; }
+}

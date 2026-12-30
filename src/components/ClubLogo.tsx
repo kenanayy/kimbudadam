@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
+import { useLang } from "@/i18n";
 import { getClubBadge } from "@/data/clubLogos";
 import { Shield } from "lucide-react";
 
@@ -17,17 +18,14 @@ export const ClubLogo: React.FC<ClubLogoProps> = ({
   className = "",
   showFallbackText = true,
 }) => {
-  const [imgError, setImgError] = useState(false);
+  // Yüklenemeyen adres saklanır; kulüp değişince hata kendiliğinden geçersiz olur
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const badge = getClubBadge(clubName);
+  const { d } = useLang();
 
   // Normalize logoUrl to relative path (./logos/...) for subpath/itch.io hosting environments
   const rawLogoUrl = badge.logoUrl;
   const logoUrl = rawLogoUrl?.startsWith("/") ? `.${rawLogoUrl}` : rawLogoUrl;
-
-  // Kulüp veya logo URL'i değiştiğinde hata durumunu sıfırla
-  useEffect(() => {
-    setImgError(false);
-  }, [clubName, logoUrl]);
 
   // Boyut eşleşmeleri
   const sizeClasses = {
@@ -48,32 +46,33 @@ export const ClubLogo: React.FC<ClubLogoProps> = ({
     "2xl": 68,
   };
 
-  const hasLogoUrl = Boolean(logoUrl && !imgError);
+  const hasLogoUrl = Boolean(logoUrl && failedUrl !== logoUrl);
 
   return (
     <div
-      className={`relative shrink-0 flex items-center justify-center rounded-xl overflow-hidden shadow-2xs transition-transform duration-150 select-none ${
+      className={`relative shrink-0 flex items-center justify-center rounded-xl overflow-hidden select-none ${
         sizeClasses[size]
       } ${className}`}
-      title={badge.name}
+      title={d(badge.name)}
       style={{
         background: hasLogoUrl
           ? "#FFFFFF"
-          : `linear-gradient(135deg, ${badge.primaryColor} 0%, ${badge.secondaryColor} 100%)`,
+          : badge.primaryColor,
         border: hasLogoUrl ? "1px solid rgba(0,0,0,0.08)" : `1px solid ${badge.secondaryColor}40`,
       }}
     >
       {hasLogoUrl ? (
         // Resmi Logo Görseli (Vektörel / PNG)
+        // eslint-disable-next-line @next/next/no-img-element -- itch.io paketi statik dosya ister
         <img
           src={logoUrl}
-          alt={badge.name}
+          alt={d(badge.name)}
           width={imageSizes[size]}
           height={imageSizes[size]}
           loading="lazy"
           referrerPolicy="no-referrer"
-          className="object-contain p-0.5 max-w-full max-h-full drop-shadow-2xs"
-          onError={() => setImgError(true)}
+          className="object-contain p-0.5 max-w-full max-h-full"
+          onError={() => setFailedUrl(logoUrl ?? null)}
         />
       ) : (
         // Vektörel Kulüp Rozeti ve Baş Harfleri
@@ -86,8 +85,8 @@ export const ClubLogo: React.FC<ClubLogoProps> = ({
 
           {showFallbackText && (
             <span
-              className="font-mono font-black tracking-tighter leading-none relative z-10 drop-shadow-xs"
-              style={{ color: badge.textColor }}
+              className="relative z-10 leading-none"
+              style={{ color: badge.textColor, fontFamily: "var(--font-cut)", fontWeight: 800 }}
             >
               {badge.short}
             </span>
