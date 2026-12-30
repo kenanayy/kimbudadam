@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/utils/siteUrl";
 import type { Metadata, Viewport } from "next";
 import { Anybody, Familjen_Grotesk } from "next/font/google";
 import "./globals.css";
@@ -17,7 +18,7 @@ const text = Familjen_Grotesk({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://kimbuadam.netlify.app"),
+  metadataBase: new URL(SITE_URL),
   title: "Who Is This? - Footballer Guessing Game",
   description: "Guess the footballer from their transfers and career path. Solve the player of the day and test your football knowledge!",
   applicationName: "Who Is This?",
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Who Is This? - Footballer Guessing Game",
     description: "Guess the footballer from their transfers and career path. Solve the player of the day and test your football knowledge!",
-    url: "https://kimbuadam.netlify.app",
+    url: SITE_URL,
     siteName: "Who Is This?",
     images: [
       {

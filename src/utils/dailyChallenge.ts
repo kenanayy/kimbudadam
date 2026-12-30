@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/utils/siteUrl";
 import { translate, type Lang } from "@/i18n";
 import { getFame } from "@/data/fame";
 import { PLAYERS, GUESSABLE_PLAYERS } from "@/data/players";
@@ -292,7 +293,7 @@ export function generateDailyShareText(
   result: DailyGameResult,
   stats: DailyStats,
   lang: Lang = "tr",
-  siteUrl: string = typeof window !== "undefined" ? window.location.origin : "https://kimbuadam.netlify.app"
+  siteUrl: string = typeof window !== "undefined" ? window.location.origin : SITE_URL
 ): string {
   const statusLine = result.isWon
     ? translate(lang, "🎯 {n}/{max} Tahminde Bildim!", { n: result.attemptsUsed, max: result.maxAttempts })
