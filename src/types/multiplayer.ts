@@ -1,4 +1,4 @@
-import { Player, GuessResult, ClubCareer } from "@/types/player";
+import { Player, ClubCareer } from "@/types/player";
 
 export type RoomStatus =
   | "WAITING"     // 2. oyuncu bekleniyor
@@ -54,5 +54,7 @@ export interface MultiplayerRoom {
   rematchVotes: string[];     // Rövanş isteyen oyuncuların ID'leri
   transitionAt?: number;      // Serverless için durum geçiş timestamp'i (ms)
   createdAt: number;
+  leftRole?: "host" | "guest"; // Maçtan ayrılan taraf
+  isOpponentAway?: boolean;   // Rakipten bir süredir haber yok (yalnızca istemciye giden veride)
 }
 

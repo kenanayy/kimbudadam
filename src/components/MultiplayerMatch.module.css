@@ -1,0 +1,58 @@
+/* Skorbord: puanlar başlıktaki gibi kesilmiş kâğıtlar */
+.board { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 12px 10px; }
+.side { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 9px; }
+.rival { align-items: flex-end; text-align: right; }
+.score { display: grid; min-width: 66px; height: 76px; place-items: center; padding: 6px 12px 0; background: var(--paper); color: var(--ink); font: 900 66px/1 var(--font-cut), sans-serif; font-stretch: 78%; font-variant-numeric: tabular-nums; clip-path: polygon(3% 0, 100% 4%, 96% 100%, 0 95%); rotate: -2deg; }
+.rival .score { background: #c0281f; color: #fff; rotate: 2deg; }
+.who { min-width: 0; max-width: 100%; }
+.who > span:first-child { font-size: 14px; color: var(--on-felt-soft); }
+.who b { display: block; font-size: 18px; line-height: 1.12; overflow-wrap: anywhere; }
+.said { display: flex; align-items: center; gap: 4px; margin-top: 3px; font-size: 14px; line-height: 1.2; }
+.said svg { flex: none; }
+.rival .said { justify-content: flex-end; }
+.clock { padding-top: 6px; text-align: center; }
+.clock strong { display: block; font: 800 40px/1 var(--font-cut), sans-serif; font-stretch: 74%; font-variant-numeric: tabular-nums; }
+.clock span { font-size: 15px; font-weight: 700; }
+.clock[data-late="true"] strong { padding: 2px 6px 0; background: var(--note); color: var(--ink); }
+.ticker { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; min-height: 44px; padding: 9px 14px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.ticker span { flex: 1 1 200px; }
+.ticker[data-flash="true"] { background: var(--note); color: var(--ink); }
+.away { grid-column: 1 / -1; }
+.left { display: grid; align-content: start; gap: 30px; }
+.mode { display: none; }
+.wait { display: flex; align-items: center; gap: 9px; margin-top: 12px; font-weight: 700; }
+.spin { flex: none; animation: spin 900ms linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+.rule { margin-bottom: 14px; font-size: 15px; line-height: 1.35; }
+.rule b { display: block; font-size: 17px; }
+.feed { max-height: 190px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.feed li { display: flex; gap: 8px; padding: 8px 0; font-size: 16px; line-height: 1.3; }
+.feed li + li { border-top: 1px solid rgb(27 26 23 / 0.2); }
+.feed svg { flex: none; margin-top: 1px; }
+.reactTitle { margin-bottom: 8px; font-size: 15px; font-weight: 600; color: var(--on-felt-soft); }
+.reactions { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; margin-inline: -4px; }
+.reactions button { height: 48px; font-size: 26px; cursor: pointer; touch-action: manipulation; transition: transform 140ms var(--ease-out); }
+.reactions button:active { transform: scale(1.25); }
+.reactions button:focus-visible { outline: 3px solid var(--note); }
+@media (hover: hover) and (pointer: fine) { .reactions button:hover { transform: translateY(-3px); } }
+.air { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
+.air > div { position: absolute; bottom: 80px; display: grid; justify-items: center; font-size: 46px; line-height: 1.2; }
+.air span { padding: 2px 8px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; }
+/* Telefonda süre işlerken arama kutusu yukarı gelsin diye künye küçülür */
+@media (max-width: 639px) {
+  .racing { gap: 14px; }
+  .racing > :first-child { width: 58px; padding: 14px 4px 7px; }
+  .racing h2 { font-size: 25px; }
+  .racing p { margin-top: 3px; }
+  .left { gap: 20px; }
+}
+@media (max-width: 380px) { .reactions { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 640px) {
+  .side { flex-direction: row; align-items: center; gap: 18px; }
+  .rival { flex-direction: row-reverse; }
+  .score { min-width: 92px; height: 104px; font-size: 92px; }
+  .who b { font-size: 24px; }
+  .clock strong { font-size: 60px; }
+  .mode { display: block; }
+}
+@media (min-width: 1024px) { .left { grid-column: 1; } }

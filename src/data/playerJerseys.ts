@@ -27,7 +27,6 @@ export const ICONIC_JERSEY_NUMBERS: Record<string, number> = {
   "cole-palmer": 20,
   "florian-wirtz": 10,
   "jamal-musiala": 42,
-  "pedri-gonzalez": 8,
   "pedri": 8,
   "gavi": 6,
   "federico-valverde": 8,
@@ -44,12 +43,10 @@ export const ICONIC_JERSEY_NUMBERS: Record<string, number> = {
   "jan-oblak": 13,
   "marc-andre-ter-stegen": 1,
   "gianluigi-donnarumma": 99,
-  "heung-min-son": 7,
   "son-heung-min": 7,
   "bernardo-silva": 20,
   "bruno-fernandes": 8,
   "lautaro-martinez": 10,
-  "nicolas-otamendi": 30,
   "julian-alvarez": 19,
   "alexis-mac-allister": 10,
   "enzo-fernandez": 8,
@@ -106,7 +103,6 @@ export const ICONIC_JERSEY_NUMBERS: Record<string, number> = {
   "hakan-calhanoglu": 20,
   "ferdi-kadioglu": 24,
   "baris-alper-yilmaz": 53,
-  "kerem-akturkoglu": 7,
   "kerem-aktürkoglu": 7,
   "yunus-akgun": 11,
   "semih-kilicsoy": 9,
@@ -115,7 +111,6 @@ export const ICONIC_JERSEY_NUMBERS: Record<string, number> = {
   "dusan-tadic": 10,
   "dries-mertens": 10,
   "lucas-torreira": 34,
-  "fred": 35,
   "fred-rodrigues": 35,
   "sebastian-szymanski": 53,
   "dominik-livakovic": 40,
@@ -142,7 +137,6 @@ export const ICONIC_JERSEY_NUMBERS: Record<string, number> = {
   "ugurcan-cakir": 1,
   "altay-bayindir": 1,
   "ahmetcan-kaplan": 4,
-  "orhun-kokcu": 10,
   "orkun-kokcu": 10,
   "joao-mario": 18,
   "salih-ozcan": 6,
@@ -168,24 +162,19 @@ export const ICONIC_JERSEY_NUMBERS: Record<string, number> = {
   "emre-belozoglu": 5,
   "tuncay-sanli": 10,
   "nihat-kahveci": 8,
-  "ardaturk": 10,
   "arda-turan": 10,
   "sabri-sarioglu": 55,
   "felipe-melo": 10,
   "ricardo-quaresma": 7,
   "mario-gomez": 33,
   "anderson-talisca": 94,
-  "vincente-aboubakar": 10,
   "vincent-aboubakar": 10,
   "diego-lugano": 2,
   "stephen-appiah": 4,
-  "deivid-de-souza": 99,
-  "mateja-kezman": 9,
   "moussa-sow": 7,
   "dirk-kuyt": 11,
   "pierre-van-hooijdonk": 17,
   "zinedine-zidane": 5,
-  "ronaldinho": 10,
   "ronaldinho-gaucho": 10,
   "ronaldo-nazario": 9,
   "thierry-henry": 14,
@@ -200,13 +189,11 @@ export const ICONIC_JERSEY_NUMBERS: Record<string, number> = {
   "sergio-aguero": 10,
   "eden-hazard": 10,
   "zlatan-ibrahimovic": 11,
-  "pepe": 3,
   "pepe-kepler": 3,
   "gianluigi-buffon": 1,
   "iker-casillas": 1,
   "xavi-hernandez": 6,
   "andres-iniesta": 8,
-  "kaka": 22,
   "kaka-ricardo": 22,
   "david-beckham": 7,
   "wayne-rooney": 10,
@@ -224,37 +211,9 @@ export const ICONIC_JERSEY_NUMBERS: Record<string, number> = {
 };
 
 /**
- * Bir futbolcunun forma numarasını getirir.
- * Veritabanında birebir kayıt yoksa mevki ve ID'sine göre deterministik gerçekçi bir numara üretir.
+ * Futbolcunun bilinen forma numarası; kayıtlı değilse null.
+ * Numara tahmin edilmez: joker bu durumda doğum yılını gösterir.
  */
-export function getPlayerJerseyNumber(player: Player): number {
-  if (ICONIC_JERSEY_NUMBERS[player.id]) {
-    return ICONIC_JERSEY_NUMBERS[player.id];
-  }
-
-  // ID'ye dayalı deterministik hash (Her oyuncu her seferinde aynı gerçekçi numarayı alır)
-  let hash = 0;
-  for (let i = 0; i < player.id.length; i++) {
-    hash = (hash * 31 + player.id.charCodeAt(i)) >>> 0;
-  }
-
-  if (player.position === "Kaleci") {
-    const gkNumbers = [1, 12, 23, 25, 34, 99];
-    return gkNumbers[hash % gkNumbers.length];
-  }
-
-  if (player.position === "Defans") {
-    const defNumbers = [2, 3, 4, 5, 6, 12, 13, 14, 15, 20, 22, 23, 24, 25, 33];
-    return defNumbers[hash % defNumbers.length];
-  }
-
-  if (player.position === "Orta Saha") {
-    const midNumbers = [6, 8, 10, 14, 16, 17, 18, 20, 21, 22, 25, 34, 42, 88];
-    return midNumbers[hash % midNumbers.length];
-  }
-
-  // Forvet
-  const fwdNumbers = [7, 9, 10, 11, 17, 18, 19, 20, 21, 22, 29, 99];
-  return fwdNumbers[hash % fwdNumbers.length];
+export function getPlayerJerseyNumber(player: Player): number | null {
+  return ICONIC_JERSEY_NUMBERS[player.id] ?? null;
 }
-

@@ -1,28 +1,34 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useLang, type TextKey } from "@/i18n";
 import { MultiplayerRoom } from "@/types/multiplayer";
 import { Player } from "@/types/player";
-import { PLAYERS } from "@/data/players";
 import { CareerTimeline } from "@/components/CareerTimeline";
 import { PlayerSearch } from "@/components/PlayerSearch";
-import { PlayerAvatar } from "@/components/PlayerAvatar";
+import { Polaroid } from "@/components/Polaroid";
+import { TopBar } from "@/components/TopBar";
 import { soundManager } from "@/utils/sound";
 import confetti from "canvas-confetti";
-import {
-  ArrowLeft,
-  Trophy,
-  Sparkles,
-  RotateCcw,
-  Volume2,
-  VolumeX,
-  Brain,
-  Eye,
-  Zap,
-  Swords,
-  AlertCircle,
-  Loader2,
-} from "lucide-react";
+import { Check, Loader2, RotateCcw, X } from "lucide-react";
+import ui from "./ui.module.css";
+import g from "./game.module.css";
+import bar from "./MenuBar.module.css";
+import s from "./MultiplayerMatch.module.css";
+
+// Sunucudan gelen duyurulardaki süs emojileri ekranda gösterilmez
+const plain = (text: string) => text.replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, "");
+
+const REACTIONS: { emoji: string; label: TextKey }[] = [
+  { emoji: "😂", label: "Kahkaha" },
+  { emoji: "🤫", label: "Sus" },
+  { emoji: "🔥", label: "Alev" },
+  { emoji: "👀", label: "Gözler" },
+  { emoji: "🤦‍♂️", label: "Eyvah" },
+  { emoji: "🥶", label: "Buz" },
+  { emoji: "⚽", label: "Gol" },
+  { emoji: "👏", label: "Alkış" },
+];
 
 interface MultiplayerMatchProps {
   initialRoom: MultiplayerRoom;
@@ -47,21 +53,27 @@ export const MultiplayerMatch: React.FC<MultiplayerMatchProps> = ({
   soundEnabled,
   onToggleSound,
 }) => {
+  const { t, d, server } = useLang();
   const [room, setRoom] = useState<MultiplayerRoom>(initialRoom);
   const [timeLeft, setTimeLeft] = useState<number>(45);
   const [serverTimeOffset, setServerTimeOffset] = useState<number>(0);
-  const [guesses, setGuesses] = useState<string[]>([]);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  // Tahminler tura bağlı tutulur; yeni tura geçince liste kendiliğinden boşalır
+  const [roundGuesses, setRoundGuesses] = useState<{ round: number; ids: string[] }>({
+    round: 0,
+    ids: [],
+  });
+  const guesses = roundGuesses.round === room.roundStartTime ? roundGuesses.ids : [];
   const [rematchRequested, setRematchRequested] = useState<boolean>(false);
   const [guessError, setGuessError] = useState<string | null>(null);
-  const [opponentGuessFlash, setOpponentGuessFlash] = useState<string | null>(null);
-  const lastSeenOpponentGuessIdRef = React.useRef<string | null>(null);
+  const [dismissedGuessId, setDismissedGuessId] = useState<string | null>(null);
 
   // Canlı emoji reaksiyonları state ve ref'leri
   const [floatingReactions, setFloatingReactions] = useState<FloatingReaction[]>([]);
-  const lastSeenReactionIdRef = React.useRef<string | null>(null);
   const [reactionCooldown, setReactionCooldown] = useState<boolean>(false);
 
   const isHost = room.host.id === myPlayerId;
+  const hasOpponentLeft = Boolean(room.leftRole && room.leftRole !== (isHost ? "host" : "guest"));
   const me = isHost ? room.host : room.guest;
   const opponent = isHost ? room.guest : room.host;
 
@@ -111,55 +123,60 @@ export const MultiplayerMatch: React.FC<MultiplayerMatchProps> = ({
     return () => clearInterval(interval);
   }, [room.code, myPlayerId]);
 
-  // Rakip tahmin yaptığında canlı uyarı göster ve ses çal (Mind Games)
+  // Rakip yanlış tahmin yaptığında canlı uyarı göster ve ses çal (Mind Games)
+  const latestOpponentGuess = room.recentGuesses?.find((g) => g.playerId !== myPlayerId);
+  const wrongGuess = latestOpponentGuess?.isCorrect === false ? latestOpponentGuess : null;
+  const wrongGuessId = wrongGuess?.id;
+  const opponentGuessFlash =
+    wrongGuess && wrongGuess.id !== dismissedGuessId
+      ? t('{name}: "{guess}" dedi', { name: wrongGuess.playerName, guess: wrongGuess.guessedPlayerName })
+      : null;
+
+  // Oda her sorguda yeniden geldiği için nesneye değil id'ye bağlanır; aksi halde
+  // her sorgu zamanlayıcıyı iptal eder ve uyarı ekranda takılı kalır.
   useEffect(() => {
-    if (!room.recentGuesses || room.recentGuesses.length === 0) return;
-    const latestOpponentGuess = room.recentGuesses.find(
-      (g) => g.playerId !== myPlayerId
-    );
+    if (!wrongGuessId) return;
+    soundManager.playOpponentGuess();
+    const timer = setTimeout(() => setDismissedGuessId(wrongGuessId), 4000);
+    return () => clearTimeout(timer);
+  }, [wrongGuessId]);
 
-    if (
-      latestOpponentGuess &&
-      latestOpponentGuess.id !== lastSeenOpponentGuessIdRef.current
-    ) {
-      lastSeenOpponentGuessIdRef.current = latestOpponentGuess.id;
-      if (!latestOpponentGuess.isCorrect) {
-        soundManager.playOpponentGuess();
-        setOpponentGuessFlash(
-          `${latestOpponentGuess.playerName}: "${latestOpponentGuess.guessedPlayerName}" dedi ❌`
-        );
-        const timer = setTimeout(() => {
-          setOpponentGuessFlash(null);
-        }, 4000);
-        return () => clearTimeout(timer);
-      }
-    }
-  }, [room.recentGuesses, myPlayerId]);
-
-  // Canlı emoji reaksiyonu geldiğinde ekranda uçur ve ses çal
+  // Rakipten canlı emoji geldiğinde ekranda uçur ve ses çal
+  // (kendi emojimiz gönderirken zaten gösterilir)
+  const reactionRef = React.useRef(room.latestReaction);
   useEffect(() => {
-    if (!room.latestReaction) return;
-    if (room.latestReaction.id === lastSeenReactionIdRef.current) return;
-    lastSeenReactionIdRef.current = room.latestReaction.id;
+    reactionRef.current = room.latestReaction;
+  }, [room.latestReaction]);
 
-    const isMe = room.latestReaction.senderId === myPlayerId;
-    const newReaction: FloatingReaction = {
-      id: room.latestReaction.id + "_" + Math.random().toString(36).substring(2, 6),
-      emoji: room.latestReaction.emoji,
-      senderName: room.latestReaction.senderName,
-      isMe,
-      xPercent: isMe ? 20 + Math.random() * 25 : 55 + Math.random() * 25,
-    };
+  const reactionId = room.latestReaction?.id;
+  useEffect(() => {
+    const reaction = reactionRef.current;
+    if (!reactionId || !reaction || reaction.senderId === myPlayerId) return;
 
     soundManager.playReaction();
-    setFloatingReactions((prev) => [...prev.slice(-8), newReaction]);
-
-    const timer = setTimeout(() => {
+    const newReaction: FloatingReaction = {
+      id: reaction.id,
+      emoji: reaction.emoji,
+      senderName: reaction.senderName,
+      isMe: false,
+      xPercent: 55 + Math.random() * 25,
+    };
+    setFloatingReactions((prev) => [
+      ...prev.filter((r) => r.id !== newReaction.id).slice(-8),
+      newReaction,
+    ]);
+    // Yeni emoji gelse de eskisi süresi dolunca kalksın diye iptal edilmez
+    setTimeout(() => {
       setFloatingReactions((prev) => prev.filter((r) => r.id !== newReaction.id));
     }, 2400);
+  }, [reactionId, myPlayerId]);
 
-    return () => clearTimeout(timer);
-  }, [room.latestReaction, myPlayerId]);
+  // Tur arası geri sayımı için saat
+  useEffect(() => {
+    if (!room.transitionAt) return;
+    const interval = setInterval(() => setNowMs(Date.now()), 250);
+    return () => clearInterval(interval);
+  }, [room.transitionAt]);
 
   // Canlı geri sayım sayacı (Sunucu zaman farkı senkronizasyonlu)
   useEffect(() => {
@@ -190,11 +207,6 @@ export const MultiplayerMatch: React.FC<MultiplayerMatchProps> = ({
     return () => clearInterval(timerInterval);
   }, [room.status, room.roundStartTime, room.roundDurationSeconds, room.code, myPlayerId, serverTimeOffset]);
 
-  // Yeni tur başladığında yerel tahmin listesini temizle
-  useEffect(() => {
-    setGuesses([]);
-  }, [room.currentRoundIndex]);
-
   // Gol olduğunda veya maç bittiğinde konfeti patlat
   useEffect(() => {
     if (room.status === "ROUND_OVER" && room.roundWinnerId === myPlayerId) {
@@ -203,7 +215,7 @@ export const MultiplayerMatch: React.FC<MultiplayerMatchProps> = ({
         particleCount: 80,
         spread: 90,
         origin: { y: 0.6 },
-        colors: ["#10b981", "#34d399", "#f59e0b", "#fbbf24", "#ffffff"],
+        colors: ["#ffe469", "#e8392c", "#ffffff", "#1b1a17"],
       });
     } else if (room.status === "GAME_OVER") {
       soundManager.playGameOver();
@@ -214,7 +226,7 @@ export const MultiplayerMatch: React.FC<MultiplayerMatchProps> = ({
           particleCount: 120,
           spread: 100,
           origin: { y: 0.5 },
-          colors: ["#10b981", "#6366f1", "#f59e0b", "#ffffff"],
+          colors: ["#ffe469", "#e8392c", "#ffffff", "#1b1a17"],
         });
       }
     }
@@ -226,7 +238,10 @@ export const MultiplayerMatch: React.FC<MultiplayerMatchProps> = ({
       if (room.status !== "PLAYING") return;
       setGuessError(null);
 
-      setGuesses((prev) => [...prev, player.id]);
+      setRoundGuesses((prev) => ({
+        round: room.roundStartTime,
+        ids: prev.round === room.roundStartTime ? [...prev.ids, player.id] : [player.id],
+      }));
 
       try {
         const res = await fetch("/api/room", {
@@ -269,15 +284,15 @@ export const MultiplayerMatch: React.FC<MultiplayerMatchProps> = ({
               }
             } catch {}
           }
-          setGuessError(data.error);
+          setGuessError(server(data.error));
           setTimeout(() => setGuessError(null), 3500);
         }
       } catch {
-        setGuessError("Bağlantı hatası oluştu, lütfen tekrar deneyin.");
+        setGuessError(t("Bağlantı hatası oluştu, lütfen tekrar deneyin."));
         setTimeout(() => setGuessError(null), 3500);
       }
     },
-    [room.code, room.status, myPlayerId]
+    [room.code, room.status, room.roundStartTime, myPlayerId, t, server]
   );
 
   // 2. PAS GEÇ (+1 KULÜP AÇ)
@@ -343,19 +358,26 @@ export const MultiplayerMatch: React.FC<MultiplayerMatchProps> = ({
             }
           } catch {}
         }
-        setGuessError(data.error);
+        setGuessError(server(data.error));
         setTimeout(() => setGuessError(null), 3000);
       }
     } catch {
-      setGuessError("Pes etme işlemi gerçekleştirilemedi.");
+      setGuessError(t("Pes etme işlemi gerçekleştirilemedi."));
       setTimeout(() => setGuessError(null), 3000);
     }
-  }, [room.code, room.status, myPlayerId]);
+  }, [room.code, room.status, myPlayerId, t, server]);
 
   const handleExitMatch = () => {
     try {
       localStorage.removeItem("mp_active_session");
     } catch {}
+    // keepalive: sayfa kapansa bile rakibe haber gitsin
+    fetch("/api/room", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "leave", code: room.code, playerId: myPlayerId }),
+      keepalive: true,
+    }).catch(() => {});
     onLeaveMatch();
   };
 
@@ -396,7 +418,7 @@ export const MultiplayerMatch: React.FC<MultiplayerMatchProps> = ({
       const localReaction: FloatingReaction = {
         id: "local_" + Math.random().toString(36).substring(2, 8),
         emoji,
-        senderName: me?.name || "Sen",
+        senderName: me?.name || t("Sen"),
         isMe: true,
         xPercent: 20 + Math.random() * 25,
       };
@@ -423,475 +445,249 @@ export const MultiplayerMatch: React.FC<MultiplayerMatchProps> = ({
         }
       } catch {}
     },
-    [reactionCooldown, room.code, myPlayerId, me?.name]
+    [reactionCooldown, room.code, myPlayerId, me?.name, t]
   );
 
   const isRoundWinner = room.roundWinnerId === myPlayerId;
   const isOpponentWinner = room.roundWinnerId && room.roundWinnerId !== myPlayerId;
 
   const transitionRemaining = room.transitionAt
-    ? Math.max(1, Math.ceil((room.transitionAt - (Date.now() + serverTimeOffset)) / 1000))
+    ? Math.max(1, Math.ceil((room.transitionAt - (nowMs + serverTimeOffset)) / 1000))
     : 1;
 
+  const isPlaying = room.status === "PLAYING";
+  const notice = opponentGuessFlash ?? (room.actionNotice ? server(plain(room.actionNotice)) : null);
+
   return (
-    <div className="relative z-10 max-w-3xl mx-auto px-4 py-4 space-y-4 font-sans">
-      {/* ======================================================== */}
-      {/* 🏟️ 1. CANLI TV DERBİ SKORBORDU                            */}
-      {/* ======================================================== */}
-      <header className="bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-3xl p-3 sm:p-4 shadow-xl shadow-slate-950/10">
-        <div className="flex items-center justify-between gap-2">
-          {/* Menüden Ayrıl Butonu */}
-          <button
-            type="button"
-            onClick={handleExitMatch}
-            className="flex items-center gap-1 text-xs text-slate-700 hover:text-black py-1.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 transition-all cursor-pointer font-bold shrink-0"
-            title="Maçtan Çık"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 text-emerald-700 stroke-[2.5]" />
-            <span className="hidden sm:inline">Ayrıl</span>
-          </button>
+    <>
+      <TopBar
+        backLabel={t("Ayrıl")}
+        backTitle={t("Maçtan Çık")}
+        onBack={handleExitMatch}
+        soundEnabled={soundEnabled}
+        onToggleSound={onToggleSound}
+      >
+        <span className={bar.score}>{t("Oda: {code}", { code: room.code })}</span>
+      </TopBar>
 
-          {/* Ortada Canlı Skorbord */}
-          <div className="flex items-center gap-3 sm:gap-6 min-w-0">
-            {/* SEN (Sol Taraf) */}
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="text-right min-w-0">
-                <span className="text-[9px] font-mono font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200/80 inline-block leading-none">
-                  Sen
+      <div className={ui.desk}>
+        <section className={`${s.board} ${ui.full}`} aria-label={t("CANLI 1v1 DERBİ")}>
+          <div className={s.side}>
+            <span className={s.score}>{me?.score || 0}</span>
+            <div className={s.who}>
+              <span>{t("Sen")}</span>
+              <b>{me?.name || t("Sen")}</b>
+              {me?.lastGuess && (
+                <span className={s.said} title={me.lastGuess}>
+                  {me.isCorrect ? <Check size={15} aria-hidden="true" /> : <X size={15} aria-hidden="true" />}
+                  &ldquo;{me.lastGuess}&rdquo;
                 </span>
-                <span className="text-xs sm:text-sm font-black text-slate-900 truncate block mt-0.5">
-                  {me?.name || "Sen"}
-                </span>
-                {me?.lastGuess && (
-                  <span
-                    className={`text-[10px] font-mono font-bold block truncate max-w-[90px] sm:max-w-[130px] ${
-                      me.isCorrect ? "text-emerald-600 font-extrabold" : "text-rose-500 font-medium"
-                    }`}
-                    title={me.lastGuess}
-                  >
-                    {me.isCorrect ? "⚽ " : "❌ "}&ldquo;{me.lastGuess}&rdquo;
-                  </span>
-                )}
-              </div>
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white font-mono font-black text-lg sm:text-xl flex items-center justify-center shadow-md ring-2 ring-emerald-500/20 shrink-0">
-                {me?.score || 0}
-              </div>
-            </div>
-
-            {/* ORTA: VS • SÜRE • TUR */}
-            <div className="flex flex-col items-center shrink-0">
-              <div className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border font-mono text-[10px] font-black transition-colors ${
-                timeLeft <= 10
-                  ? "bg-rose-50 border-rose-300 text-rose-700 animate-pulse"
-                  : "bg-slate-100 border-slate-200/80 text-slate-700"
-              }`}>
-                <span>TUR {room.currentRoundIndex + 1}/{room.roundsCount}</span>
-                <span>•</span>
-                <span className={timeLeft <= 10 ? "text-rose-600 font-black" : "text-emerald-700 font-extrabold"}>
-                  ⏱️ {timeLeft}s
-                </span>
-              </div>
-              <span className="text-[9px] font-mono font-bold text-slate-400 mt-0.5 uppercase tracking-wider">
-                Oda: {room.code}
-              </span>
-            </div>
-
-            {/* RAKİP (Sağ Taraf) */}
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white font-mono font-black text-lg sm:text-xl flex items-center justify-center shadow-md ring-2 ring-indigo-500/20 shrink-0">
-                {opponent?.score || 0}
-              </div>
-              <div className="text-left min-w-0">
-                <span className="text-[9px] font-mono font-black uppercase tracking-wider text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-200/80 inline-block leading-none">
-                  Rakip
-                </span>
-                <span className="text-xs sm:text-sm font-black text-slate-900 truncate block mt-0.5">
-                  {opponent?.name || "Rakip Bekleniyor"}
-                </span>
-                {opponent?.lastGuess && (
-                  <span
-                    className={`text-[10px] font-mono font-bold block truncate max-w-[90px] sm:max-w-[130px] ${
-                      opponent.isCorrect ? "text-emerald-600 font-extrabold" : "text-rose-500 font-medium"
-                    }`}
-                    title={opponent.lastGuess}
-                  >
-                    {opponent.isCorrect ? "⚽ " : "❌ "}&ldquo;{opponent.lastGuess}&rdquo;
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Ses Butonu */}
-          <button
-            type="button"
-            onClick={onToggleSound}
-            className="p-2 text-slate-700 hover:text-black rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 transition-all cursor-pointer shadow-2xs shrink-0"
-            title={soundEnabled ? "Sesi Kapat" : "Sesi Aç"}
-          >
-            {soundEnabled ? (
-              <Volume2 className="w-4 h-4 text-emerald-700" />
-            ) : (
-              <VolumeX className="w-4 h-4 text-slate-500" />
-            )}
-          </button>
-        </div>
-
-        {/* Canlı TV Durum ve Akıl Oyunları Bandı (Tek ve Uyumlu Tasarım) */}
-        {(opponentGuessFlash || room.actionNotice) && (
-          <div
-            className={`mt-2.5 px-3.5 py-2 rounded-2xl text-xs font-mono font-bold flex items-center justify-between gap-2 shadow-xs transition-all animate-in fade-in duration-200 ${
-              opponentGuessFlash
-                ? "bg-slate-900 text-white border border-amber-500/30 ring-1 ring-amber-500/20"
-                : "bg-slate-900 text-slate-200 border border-slate-800"
-            }`}
-          >
-            <div className="flex items-center gap-2 truncate min-w-0">
-              {opponentGuessFlash ? (
-                <>
-                  <span className="text-[10px] font-sans font-black bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0 flex items-center gap-1">
-                    <span>⚡</span>
-                    <span>Rakip Tahmini</span>
-                  </span>
-                  <span className="truncate text-slate-100 font-semibold">
-                    {opponentGuessFlash}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                  <span className="truncate text-slate-200">
-                    {room.actionNotice}
-                  </span>
-                </>
               )}
             </div>
-
-            {opponentGuessFlash && (
-              <span className="text-[10px] font-sans font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full shrink-0 animate-pulse">
-                Fırsat Sende 🎯
-              </span>
-            )}
           </div>
-        )}
-      </header>
 
-      {/* ======================================================== */}
-      {/* 🏟️ 2. ANA OYUN KONSOLU                                     */}
-      {/* ======================================================== */}
-      <section className="relative bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-3xl p-4 sm:p-5 shadow-xl shadow-slate-950/10 space-y-4">
-        {/* Üst Bilgi: Gizemli Futbolcu ve Durum */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <div className="flex items-center gap-3">
-            <PlayerAvatar
+          <div className={s.clock} data-late={timeLeft <= 10}>
+            <strong>{timeLeft}s</strong>
+            <span>{t("TUR {n}/{total}", { n: room.currentRoundIndex + 1, total: room.roundsCount })}</span>
+          </div>
+
+          <div className={`${s.side} ${s.rival}`}>
+            <span className={s.score}>{opponent?.score || 0}</span>
+            <div className={s.who}>
+              <span>{t("Rakip")}</span>
+              <b>{opponent?.name || t("Rakip Bekleniyor")}</b>
+              {opponent?.lastGuess && (
+                <span className={s.said} title={opponent.lastGuess}>
+                  {opponent.isCorrect ? <Check size={15} aria-hidden="true" /> : <X size={15} aria-hidden="true" />}
+                  &ldquo;{opponent.lastGuess}&rdquo;
+                </span>
+              )}
+            </div>
+          </div>
+
+          <p className={s.ticker} data-flash={Boolean(opponentGuessFlash)} aria-live="polite">
+            {opponentGuessFlash && <b>{t("Rakip Tahmini")}</b>}
+            <span>{notice}</span>
+            {opponentGuessFlash && <b>{t("Fırsat Sende")}</b>}
+          </p>
+
+          {!hasOpponentLeft && room.isOpponentAway && room.status !== "GAME_OVER" && (
+            <p role="status" className={`${ui.alert} ${s.away}`}>
+              {t("Rakibin bağlantısı koptu. Dönmesini bekleyebilir veya maçtan ayrılabilirsin.")}
+            </p>
+          )}
+        </section>
+
+        <div className={s.left}>
+          <section className={`${g.status} ${isPlaying ? s.racing : ""}`}>
+            <Polaroid
+              key={room.roundStartTime}
               player={revealedPlayer}
-              size="md"
-              isMystery={room.status === "PLAYING" || !revealedPlayer}
-              className="shadow-md"
+              open={!isPlaying && Boolean(revealedPlayer)}
+              className={g.mugshot}
             />
-            <div>
-              <span className="text-[10px] font-mono font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300">
-                1v1 CANLI DERBİ
-              </span>
-              <h2 className="text-base sm:text-lg font-black text-slate-950 truncate mt-0.5">
-                {room.status === "PLAYING" || !revealedPlayer
-                  ? "Gizemli Futbolcu (Kim Bu Adam?)"
-                  : revealedPlayer.name}
+            <div className={g.statusText}>
+              <h2 className={g.name}>
+                {isPlaying || !revealedPlayer ? t("Gizemli Futbolcu") : revealedPlayer.name}
               </h2>
-              <p className="text-xs text-slate-500 font-medium">
-                İlk doğru tahmin eden golü atar!
-              </p>
+              <p className={g.meta}>{t("İlk doğru tahmin eden golü atar!")}</p>
+              <p className={`${g.meta} ${s.mode}`}>{t("Maç Modu: Hızlı Tahmin")}</p>
             </div>
-          </div>
+          </section>
 
-          <div className="text-right">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 block">
-              Maç Modu
-            </span>
-            <span className="text-xs font-black font-mono text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200/80 inline-flex items-center gap-1 shadow-2xs">
-              <span>⚡</span>
-              <span>Hızlı Tahmin</span>
-            </span>
-          </div>
+          {/* 1v1'de tüm kulüpler baştan açık */}
+          <CareerTimeline
+            career={currentCareer}
+            revealedCount={currentCareer.length}
+            isGameOver={!isPlaying}
+            showLeague={true}
+          />
         </div>
 
-        {/* TRANSFER ROTASI (1v1'DE TÜM KULÜPLER BAŞTAN AÇIK) */}
-        <CareerTimeline
-          career={currentCareer}
-          revealedCount={currentCareer.length}
-          isGameOver={room.status !== "PLAYING"}
-          showLeague={true}
-          embedded={true}
-        />
-
-        {/* ======================================================== */}
-        {/* DURUM 0: MAÇ BAŞLIYOR (ISINMA / GERİ SAYIM)              */}
-        {/* ======================================================== */}
-        {room.status === "STARTING" && (
-          <div className="p-6 rounded-2xl bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border border-emerald-500/40 text-white text-center space-y-3 animate-in zoom-in-95 duration-200 shadow-xl">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center mx-auto shadow-md animate-bounce">
-              <Swords className="w-6 h-6 text-emerald-400" />
-            </div>
-            <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold block mb-1">
-                RAKİP BAĞLANDI
-              </span>
-              <h3 className="text-xl sm:text-2xl font-black text-white">
-                1v1 Canlı Derbi Başlıyor!
-              </h3>
-              <p className="text-xs text-slate-300 font-mono mt-1">
-                {room.actionNotice || "Hazır ol! 1. tur birazdan başlıyor..."}
-              </p>
-            </div>
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 font-mono text-xs font-black animate-pulse">
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
-              <span>⚡ KULÜPLER AÇILIYOR...</span>
-            </div>
-          </div>
-        )}
-
-        {/* ======================================================== */}
-        {/* DURUM A: TUR SONU (GOL ATILDI VEYA SÜRE DOLDU)           */}
-        {/* ======================================================== */}
-        {room.status === "ROUND_OVER" && (
-          <div className={`p-4 rounded-2xl border text-center space-y-2 animate-in zoom-in-95 duration-200 ${
-            isRoundWinner
-              ? "bg-emerald-50 border-emerald-300 text-emerald-950"
-              : isOpponentWinner
-              ? "bg-rose-50 border-rose-300 text-rose-950"
-              : "bg-slate-100 border-slate-300 text-slate-800"
-          }`}>
-            <div className="text-xl sm:text-2xl font-black flex items-center justify-center gap-2">
-              {isRoundWinner ? (
-                <>
-                  <span>⚽</span>
-                  <span className="text-emerald-700">HARİKA GOL! GOLÜ SEN ATTIN!</span>
-                </>
-              ) : isOpponentWinner ? (
-                <>
-                  <span>⚽</span>
-                  <span className="text-rose-700">{opponent?.name || "Rakip"} GOLÜ ATTI!</span>
-                </>
-              ) : (
-                <span>⏱️ SÜRE DOLDU! Bu turda gol çıkmadı.</span>
-              )}
-            </div>
-
-            {revealedPlayer && (
-              <div className="flex items-center justify-center gap-3 pt-1">
-                <PlayerAvatar player={revealedPlayer} size="sm" isMystery={false} />
-                <div className="text-left">
-                  <span className="text-sm font-extrabold block text-slate-900">
-                    {revealedPlayer.name}
-                  </span>
-                  <span className="text-xs text-slate-500 font-medium">
-                    {revealedPlayer.position} • {revealedPlayer.nationality} {revealedPlayer.flag} ({revealedPlayer.currentStatus})
-                  </span>
-                </div>
-              </div>
+        <div className={ui.aside}>
+          <section className={`${ui.note} ${ui.raised}`}>
+            {room.status === "STARTING" && (
+              <>
+                <p>{t("RAKİP BAĞLANDI")}</p>
+                <h3 className={ui.title}>{t("1v1 Canlı Derbi Başlıyor!")}</h3>
+                <p className={g.about}>
+                  {room.actionNotice ? server(plain(room.actionNotice)) : t("Hazır ol! 1. tur birazdan başlıyor...")}
+                </p>
+                <p className={s.wait}>
+                  <Loader2 size={18} className={s.spin} aria-hidden="true" /> {t("KULÜPLER AÇILIYOR...")}
+                </p>
+              </>
             )}
 
-            <div className="flex items-center justify-center gap-2 pt-1 font-mono text-xs font-bold text-slate-500">
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600" />
-              <span>Sıradaki tura geçiliyor ({transitionRemaining} sn)...</span>
-            </div>
-          </div>
-        )}
+            {room.status === "ROUND_OVER" && (
+              <>
+                <h3 className={ui.title}>
+                  {isRoundWinner
+                    ? t("HARİKA GOL! GOLÜ SEN ATTIN!")
+                    : isOpponentWinner
+                    ? t("{name} GOLÜ ATTI!", { name: opponent?.name || t("Rakip") })
+                    : t("SÜRE DOLDU! Bu turda gol çıkmadı.")}
+                </h3>
+                {revealedPlayer && (
+                  <p className={g.about}>
+                    <b>{revealedPlayer.name}</b>
+                    <br />
+                    {d(revealedPlayer.position)} • {d(revealedPlayer.nationality)} {revealedPlayer.flag} ({d(revealedPlayer.currentStatus)})
+                  </p>
+                )}
+                <p className={s.wait}>
+                  <Loader2 size={18} className={s.spin} aria-hidden="true" /> {t("Sıradaki tura geçiliyor ({n} sn)...", { n: transitionRemaining })}
+                </p>
+              </>
+            )}
 
-        {/* ======================================================== */}
-        {/* DURUM B: MAÇ BİTTİ (KUPA TÖRENİ)                         */}
-        {/* ======================================================== */}
-        {room.status === "GAME_OVER" && (
-          <div className="p-5 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-700 text-white text-center space-y-3 animate-in zoom-in-95 duration-200 shadow-2xl">
-            <div className="w-12 h-12 rounded-full bg-amber-400/20 text-amber-400 flex items-center justify-center mx-auto border border-amber-400/40 shadow-lg">
-              <Trophy className="w-7 h-7 fill-amber-400" />
-            </div>
-
-            <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-amber-400 font-bold block mb-1">
-                MAÇ SONA ERDİ
-              </span>
-              <h3 className="text-2xl font-black tracking-tight text-white">
-                {room.actionNotice || "Maç Tamamlandı!"}
-              </h3>
-              <p className="text-sm font-mono text-slate-300 mt-1">
-                Final Skoru: {room.host.name} ({room.host.score}) — ({room.guest?.score || 0}) {room.guest?.name || "Misafir"}
-              </p>
-            </div>
-
-            {/* Rövanş & Ayrıl Butonları */}
-            <div className="flex items-center justify-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={handleRematch}
-                disabled={rematchRequested}
-                className="py-3 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-emerald-500/30 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer disabled:opacity-50"
-              >
-                <RotateCcw className="w-4 h-4" />
-                <span>
-                  {rematchRequested
-                    ? `Rövanş İsteği Gönderildi (${room.rematchVotes.length}/2)`
-                    : "Rövanş İste ⚔️"}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleExitMatch}
-                className="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border border-slate-600 transition-all cursor-pointer"
-              >
-                Menüye Dön
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* ======================================================== */}
-        {/* DURUM C: CANLI OYNANIŞ (ARAMA VE TAHMİN)                 */}
-        {/* ======================================================== */}
-        {room.status === "PLAYING" && (
-          <div className="space-y-3 pt-1">
-            {/* 🧠 CANLI TAHMİN AKIŞI & AKIL OYUNLARI */}
-            <div className="rounded-2xl border border-slate-200/90 bg-slate-50/80 p-3 space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-xs font-black text-slate-800">
-                  <Brain className="w-4 h-4 text-purple-600" />
-                  <span>CANLI TAHMİN AKIŞI</span>
-                  <span className="text-[10px] font-mono font-bold bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded-md border border-purple-200">
-                    Akıl Oyunları
-                  </span>
-                </div>
-                <span className="text-[10px] font-mono text-slate-400 font-bold">
-                  Bu Tur: {room.recentGuesses?.length || 0} deneme
-                </span>
-              </div>
-
-              {(!room.recentGuesses || room.recentGuesses.length === 0) ? (
-                <div className="text-center py-2 text-xs text-slate-600 font-medium italic">
-                  ⏳ Bu turda henüz kimse tahminde bulunmadı. Rakibinin yanlışlarını burada canlı göreceksin!
-                </div>
-              ) : (
-                <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1">
-                  {room.recentGuesses.map((g) => {
-                    const isMe = g.playerId === myPlayerId;
-                    return (
-                      <div
-                        key={g.id}
-                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold border transition-all animate-in zoom-in-95 duration-150 ${
-                          isMe
-                            ? "bg-emerald-50 border-emerald-200 text-emerald-950"
-                            : "bg-indigo-50 border-indigo-200 text-indigo-950 shadow-xs ring-1 ring-indigo-300/40"
-                        }`}
-                      >
-                        <span
-                          className={`text-[9px] font-mono px-1.5 py-0.5 rounded-md font-black uppercase ${
-                            isMe
-                              ? "bg-emerald-200/90 text-emerald-800"
-                              : "bg-indigo-200/90 text-indigo-800"
-                          }`}
-                        >
-                          {isMe ? "Sen" : g.playerName}
-                        </span>
-                        <span className="truncate max-w-[130px] sm:max-w-[190px] font-black">
-                          &ldquo;{g.guessedPlayerName}&rdquo;
-                        </span>
-                        <span className="text-xs">
-                          {g.isCorrect ? "⚽ Gol!" : "❌"}
-                        </span>
-                      </div>
-                    );
+            {room.status === "GAME_OVER" && (
+              <>
+                <p>{t("MAÇ SONA ERDİ")}</p>
+                <h3 className={ui.title}>{room.actionNotice ? server(plain(room.actionNotice)) : t("Maç Tamamlandı!")}</h3>
+                <p className={g.about}>
+                  {t("Final Skoru: {a} ({x}) - ({y}) {b}", {
+                    a: room.host.name,
+                    x: room.host.score,
+                    y: room.guest?.score || 0,
+                    b: room.guest?.name || t("Misafir"),
                   })}
+                </p>
+                <div className={ui.row}>
+                  <button
+                    type="button"
+                    className={ui.btn}
+                    onClick={handleRematch}
+                    disabled={rematchRequested || hasOpponentLeft}
+                  >
+                    <RotateCcw size={18} aria-hidden="true" />
+                    {hasOpponentLeft
+                      ? t("Rakip Ayrıldı")
+                      : rematchRequested
+                      ? t("Rövanş İsteği Gönderildi ({n}/2)", { n: room.rematchVotes.length })
+                      : t("Rövanş İste")}
+                  </button>
+                  <button type="button" className={`${ui.btn} ${ui.alt}`} onClick={handleExitMatch}>
+                    {t("Menüye Dön")}
+                  </button>
                 </div>
-              )}
-            </div>
-
-            {/* Hata Bildirimi */}
-            {guessError && (
-              <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs font-mono font-bold text-center flex items-center justify-center gap-2 animate-in slide-in-from-top-1 duration-200">
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-                <span>{guessError}</span>
-              </div>
+              </>
             )}
 
-            <PlayerSearch
-              allPlayers={PLAYERS}
-              guessedPlayerIds={guesses}
-              disabled={room.status !== "PLAYING"}
-              onGuess={handleGuess}
-              onSkip={handleSkip}
-              onGiveUp={handleGiveUp}
-              canSkip={false}
-              isLastChance={false}
-            />
+            {isPlaying && (
+              <>
+                <p className={s.rule}>
+                  <b>{t("En Hızlı Tahmin Eden Golü Atar")}</b>
+                  <span>{t("Tüm kulüpler baştan açık!")}</span>
+                </p>
+                {guessError && <p role="alert" className={ui.alert} style={{ marginBottom: 12 }}>{guessError}</p>}
+                <PlayerSearch
+                  guessedPlayerIds={guesses}
+                  disabled={!isPlaying}
+                  onGuess={handleGuess}
+                  onSkip={handleSkip}
+                  onGiveUp={handleGiveUp}
+                  canSkip={false}
+                  isLastChance={false}
+                />
+              </>
+            )}
+          </section>
 
-            {/* Bilgi İpucu */}
-            <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 px-1">
-              <span>⚡ Tüm kulüpler baştan açık!</span>
-              <span className="font-bold text-emerald-700">En Hızlı Tahmin Eden Golü Atar</span>
+          {isPlaying && (
+            <section className={ui.sheet}>
+              <div className={ui.head}>
+                <h3 className={ui.title}>{t("CANLI TAHMİN AKIŞI")}</h3>
+                <span className={ui.small}>{t("Bu Tur: {n} deneme", { n: room.recentGuesses?.length || 0 })}</span>
+              </div>
+              {!room.recentGuesses || room.recentGuesses.length === 0 ? (
+                <p className={ui.small}>
+                  {t("Bu turda henüz kimse tahminde bulunmadı. Rakibinin yanlışlarını burada canlı göreceksin!")}
+                </p>
+              ) : (
+                <ul className={s.feed}>
+                  {room.recentGuesses.map((guess) => (
+                    <li key={guess.id}>
+                      {guess.isCorrect ? <Check size={18} aria-hidden="true" /> : <X size={18} aria-hidden="true" />}
+                      <span>
+                        {guess.playerId === myPlayerId ? t("Sen") : guess.playerName}: <b>&ldquo;{guess.guessedPlayerName}&rdquo;</b>
+                        {guess.isCorrect && ` ${t("Gol!")}`}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
+          <section>
+            <h3 className={s.reactTitle}>{t("Canlı Reaksiyon & Emoji Fırlat:")}</h3>
+            <div className={s.reactions}>
+              {REACTIONS.map(({ emoji, label }) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  onClick={() => handleSendReaction(emoji)}
+                  disabled={reactionCooldown}
+                  aria-label={t(label)}
+                  title={t(label)}
+                >
+                  {emoji}
+                </button>
+              ))}
             </div>
-          </div>
-        )}
-        {/* ======================================================== */}
-        {/* 💬 CANLI REAKSİYON & EMOJİ FIRLATMA (LIVE REACTIONS)     */}
-        {/* ======================================================== */}
-        <div className="pt-2 border-t border-slate-100 flex flex-col items-center gap-1.5">
-          <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold text-slate-400">
-            <Sparkles className="w-3 h-3 text-amber-500" />
-            <span>Canlı Reaksiyon & Emoji Fırlat:</span>
-          </div>
-
-          <div className="flex items-center justify-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-2xs max-w-full overflow-x-auto no-scrollbar">
-            {[
-              { emoji: "😂", label: "Kahkaha" },
-              { emoji: "🤫", label: "Sus" },
-              { emoji: "🔥", label: "Alev" },
-              { emoji: "👀", label: "Gözler" },
-              { emoji: "🤦‍♂️", label: "Eyvah" },
-              { emoji: "🥶", label: "Buz" },
-              { emoji: "⚽", label: "Gol" },
-              { emoji: "👏", label: "Alkış" },
-            ].map(({ emoji, label }) => (
-              <button
-                key={emoji}
-                type="button"
-                onClick={() => handleSendReaction(emoji)}
-                disabled={reactionCooldown}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl hover:bg-white active:scale-130 transition-all flex items-center justify-center text-lg sm:text-xl cursor-pointer hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 select-none shadow-2xs hover:shadow-xs border border-transparent hover:border-slate-200/80"
-                title={label}
-              >
-                {emoji}
-              </button>
-            ))}
-          </div>
+          </section>
         </div>
-      </section>
+      </div>
 
-      {/* ======================================================== */}
-      {/* 🎈 UÇAN CANLI EMOJİ PARÇACIKLARI (FLOATING OVERLAY)       */}
-      {/* ======================================================== */}
-      <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden">
+      <div className={s.air} aria-hidden="true">
         {floatingReactions.map((r) => (
-          <div
-            key={r.id}
-            style={{ left: `${r.xPercent}%` }}
-            className="absolute bottom-20 flex flex-col items-center animate-emoji-float pointer-events-none"
-          >
-            <span
-              className={`text-[9px] font-mono font-black px-2 py-0.5 rounded-full shadow-md mb-1 whitespace-nowrap ${
-                r.isMe
-                  ? "bg-emerald-600 text-white border border-emerald-400"
-                  : "bg-indigo-600 text-white border border-indigo-400"
-              }`}
-            >
-              {r.isMe ? "Sen" : r.senderName}
-            </span>
-            <span className="text-4xl sm:text-5xl drop-shadow-lg select-none filter">
-              {r.emoji}
-            </span>
+          <div key={r.id} style={{ left: `${r.xPercent}%` }} className="animate-emoji-float">
+            <span>{r.isMe ? t("Sen") : r.senderName}</span>
+            {r.emoji}
           </div>
         ))}
       </div>
-    </div>
+    </>
   );
 };
-

@@ -1,0 +1,10 @@
+.frame { container-type: inline-size; position: relative; flex: none; padding: 20px 6px 13px; background: var(--paper); color: var(--ink); rotate: -2.5deg; filter: var(--lift); }
+.pin { position: absolute; top: 4px; left: calc(50% - 6px); width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid var(--thread); }
+.photo { position: relative; aspect-ratio: 1; overflow: hidden; background: #8ea3a6; }
+.photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; filter: grayscale(1) contrast(1.12); }
+.initials, .cover { display: grid; height: 100%; place-items: center; font: 900 46cqw/1 var(--font-cut), sans-serif; }
+.cover { position: absolute; inset: 0; background: var(--ink); color: var(--paper); font-size: 56cqw; transform-origin: 8% 0; transition: transform 700ms var(--ease-in-out); }
+.frame[data-open="true"] .cover { transform: translateY(125%) rotate(16deg); }
+@media (prefers-reduced-motion: reduce) {
+  .cover { transition: none; }
+}

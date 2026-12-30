@@ -2,7 +2,17 @@ import type { NextConfig } from "next";
 
 const isItchExport = process.env.ITCH_EXPORT === "1";
 
+// Canlı 1v1 modu sunucu ister. itch.io paketinde kapalıdır; sitede geçici olarak
+// kapatmak için NEXT_PUBLIC_MULTIPLAYER=0 ortam değişkenini vermek yeterlidir.
+const multiplayerEnabled =
+  !isItchExport && process.env.NEXT_PUBLIC_MULTIPLAYER !== "0";
+
 const nextConfig: NextConfig = {
+  env: {
+    NEXT_PUBLIC_MULTIPLAYER: multiplayerEnabled ? "1" : "0",
+  },
+  // "*.server.ts" uzantılı API dosyaları itch.io paketine dahil edilmez
+  pageExtensions: isItchExport ? ["tsx", "ts"] : ["tsx", "ts", "server.ts"],
   ...(isItchExport
     ? {
         output: "export",
@@ -11,7 +21,8 @@ const nextConfig: NextConfig = {
     : {}),
   turbopack: {
     rules: {
-      "*.css": {
+      // Yalnızca Tailwind girişi; *.module.css dosyaları Next.js'in kendi yolundan geçer
+      "**/globals.css": {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },

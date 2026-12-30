@@ -1,0 +1,8 @@
+.credit { margin-top: 6px; font-size: 13px; color: var(--soft); }
+.credit a, .list a { text-decoration: underline; text-underline-offset: 3px; }
+.credit a:focus-visible, .list a:focus-visible, .list summary:focus-visible { outline: 3px solid var(--thread); outline-offset: 2px; }
+.text { display: grid; gap: 12px; margin: 14px 0 18px; font-size: 16px; line-height: 1.45; }
+.list summary { min-height: 44px; padding-block: 10px; font-size: 16px; font-weight: 700; cursor: pointer; }
+.list ul { max-height: 260px; margin: 4px 0 0; padding: 0; overflow-y: auto; columns: 2; list-style: none; font-size: 15px; }
+.list li { break-inside: avoid; }
+.list a { display: inline-block; padding-block: 4px; }

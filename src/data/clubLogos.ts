@@ -1,3 +1,5 @@
+import { COMMONS_LOGOS } from "./commonsLogos";
+
 export interface ClubBadgeInfo {
   name: string;
   short: string;
@@ -2270,6 +2272,12 @@ export function getClubBadge(clubName: string): ClubBadgeInfo {
         }
       }
     }
+  }
+
+  // 6. Kendi logosu yoksa Commons'taki logo kullanılır
+  const commonsLogo = COMMONS_LOGOS[clubName];
+  if (!result.logoUrl && commonsLogo) {
+    result = { ...result, name: clubName, logoUrl: commonsLogo };
   }
 
   BADGE_CACHE.set(clubName, result);

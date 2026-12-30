@@ -11,6 +11,7 @@ const CONTINENTS: Record<string, string> = {
   "Ekvador": "Güney Amerika",
   "Peru": "Güney Amerika",
   "Venezuela": "Güney Amerika",
+  "Surinam": "Güney Amerika",
 
   // Avrupa
   "Türkiye": "Avrupa",
@@ -49,6 +50,10 @@ const CONTINENTS: Record<string, string> = {
   "Kuzey Makedonya": "Avrupa",
   "İzlanda": "Avrupa",
   "Finlandiya": "Avrupa",
+  "Bulgaristan": "Avrupa",
+  "Rusya": "Avrupa",
+  "Ermenistan": "Avrupa",
+  "Kazakistan": "Avrupa",
 
   // Afrika
   "Fas": "Afrika",
@@ -64,7 +69,15 @@ const CONTINENTS: Record<string, string> = {
   "Kongo DC": "Afrika",
   "Gabon": "Afrika",
   "Gine": "Afrika",
-  "Yeşil Burun Adaları": "Afrika",
+  "Yeşil Burun": "Afrika",
+  "Burkina Faso": "Afrika",
+  "Gambiya": "Afrika",
+  "Liberya": "Afrika",
+  "Libya": "Afrika",
+  "Orta Afrika Cumhuriyeti": "Afrika",
+  "Togo": "Afrika",
+  "Zambiya": "Afrika",
+  "Çad": "Afrika",
 
   // Asya & Okyanusya
   "Japonya": "Asya",
@@ -120,7 +133,7 @@ export function getCommonClub(playerA: Player, playerB: Player): string | null {
  * Tahmin edilen oyuncu ile hedef oyuncuyu karşılaştırır ve sıcak/soğuk ipuçlarını üretir.
  */
 export function comparePlayers(target: Player, guess: Player): PlayerComparison {
-  const currentYear = 2026;
+  const currentYear = new Date().getFullYear();
   const targetAge = currentYear - target.birthYear;
   const guessAge = currentYear - guess.birthYear;
 

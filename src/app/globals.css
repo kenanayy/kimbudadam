@@ -2,112 +2,60 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Dedektif panosu. Kâğıtlar iki temada da açık kalır; karanlıkta oda kararır. */
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --felt: #2c5a62;
+  --felt-deep: #234a51;
+  --ink: #1b1a17;
+  --soft: #4b4a45;
+  --paper: #ffffff;
+  --print: #dfe5e4;
+  --note: #ffe469;
+  --thread: #e8392c;
+  --red: #b3241b;
+  --on-felt: #ffffff;
+  --on-felt-soft: #d5e2e1;
+  --lift: drop-shadow(0 5px 6px rgb(9 26 30 / 0.34));
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-jakarta);
-  --font-mono: var(--font-mono);
+.dark {
+  --felt: #15292e;
+  --felt-deep: #0f1f23;
+  --paper: #eceeec;
+  --print: #c6cfce;
+  --note: #f3d655;
+  --on-felt: #eceeec;
+  --on-felt-soft: #b4c4c4;
 }
 
-@keyframes float-subtle {
-  0%, 100% {
-    transform: translateY(0px) rotate(0.5deg);
-  }
-  50% {
-    transform: translateY(-8px) rotate(-1deg);
-  }
-}
-
-.animate-float-card {
-  animation: float-subtle 4.5s ease-in-out infinite;
-}
-
-/* Kulüp Kartı Açılma Animasyonu (Yaylanarak Büyüme & Canlı Işıma) */
-@keyframes club-pop-reveal {
-  0% {
-    transform: scale(0.72) translateY(8px);
-    opacity: 0.2;
-    filter: brightness(1.6) drop-shadow(0 0 16px rgba(16, 185, 129, 0.7));
-  }
-  60% {
-    transform: scale(1.08) translateY(-3px);
-    opacity: 1;
-    filter: brightness(1.15);
-  }
-  80% {
-    transform: scale(0.97) translateY(1px);
-  }
-  100% {
-    transform: scale(1) translateY(0);
-    filter: brightness(1);
-  }
-}
-
-.animate-club-reveal {
-  animation: club-pop-reveal 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-}
-
-/* Kart Çerçevesi Canlı Neon Nabız (Son Açılan Kulüp İçin) */
-@keyframes neon-card-pulse {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4), 0 10px 15px -3px rgba(16, 185, 129, 0.15);
-  }
-  50% {
-    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.15), 0 12px 20px -3px rgba(16, 185, 129, 0.25);
-  }
-}
-
-.animate-neon-pulse {
-  animation: neon-card-pulse 2.2s ease-in-out infinite;
-}
-
-/* Canlı Emoji Reaksiyonu Uçuş Animasyonu */
+/* Rakibin attığı reaksiyon ekranda yükselir */
 @keyframes emoji-float-burst {
-  0% {
-    transform: translateY(0) scale(0.4) rotate(-6deg);
-    opacity: 0;
-  }
-  15% {
-    transform: translateY(-25px) scale(1.25) rotate(6deg);
-    opacity: 1;
-  }
-  35% {
-    transform: translateY(-75px) scale(1) rotate(-4deg);
-    opacity: 1;
-  }
-  75% {
-    transform: translateY(-180px) scale(0.95) rotate(3deg);
-    opacity: 0.9;
-  }
-  100% {
-    transform: translateY(-280px) scale(0.65) rotate(0deg);
-    opacity: 0;
-  }
+  0% { transform: translateY(0) scale(0.6) rotate(-6deg); opacity: 0; }
+  15% { transform: translateY(-25px) scale(1.2) rotate(6deg); opacity: 1; }
+  75% { transform: translateY(-180px) scale(0.95) rotate(3deg); opacity: 0.9; }
+  100% { transform: translateY(-280px) scale(0.7); opacity: 0; }
 }
-
 .animate-emoji-float {
   animation: emoji-float-burst 2.4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
 }
-
-/* Gizli Kaydırma Çubuğu - Yatay Listelerde Temiz Görünüm */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+@media (prefers-reduced-motion: reduce) {
+  @keyframes emoji-float-burst {
+    0%, 85% { transform: translateY(-60px); opacity: 1; }
+    100% { transform: translateY(-60px); opacity: 0; }
+  }
 }
 
 body {
-  background: #f8fafc;
-  color: #0f172a;
-  font-family: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--felt);
+  color: var(--on-felt);
+  font-family: var(--font-text), "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  letter-spacing: -0.011em;
+}
+
+::selection {
+  background: var(--note);
+  color: var(--ink);
 }

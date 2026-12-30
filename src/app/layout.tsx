@@ -1,18 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Anybody, Familjen_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
+// Başlık harfleri (değişken genişlik) ve metin
+const cut = Anybody({
+  variable: "--font-cut",
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700", "800"],
+  axes: ["wdth"],
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const text = Familjen_Grotesk({
+  variable: "--font-text",
+  subsets: ["latin", "latin-ext"],
   display: "swap",
 });
 
@@ -23,12 +23,12 @@ export const metadata: Metadata = {
   applicationName: "Kim Bu Adam?",
   icons: {
     icon: [
-      { url: "/icon.svg?v=7", type: "image/svg+xml" },
-      { url: "/favicon-32x32.png?v=7", type: "image/png", sizes: "32x32" },
-      { url: "/favicon-16x16.png?v=7", type: "image/png", sizes: "16x16" },
-      { url: "/favicon.ico?v=7", sizes: "any" },
+      { url: "/icon.svg?v=8", type: "image/svg+xml" },
+      { url: "/favicon-32x32.png?v=8", type: "image/png", sizes: "32x32" },
+      { url: "/favicon-16x16.png?v=8", type: "image/png", sizes: "16x16" },
+      { url: "/favicon.ico?v=8", sizes: "any" },
     ],
-    apple: "/logo.png?v=7",
+    apple: "/apple-touch-icon.png?v=8",
   },
   openGraph: {
     title: "Kim Bu Adam? - Futbolcu Tahmin Oyunu",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     siteName: "Kim Bu Adam?",
     images: [
       {
-        url: "/og-image.png?v=2",
+        url: "/og-image.png?v=3",
         width: 1200,
         height: 630,
         alt: "Kim Bu Adam? - Futbolcu Tahmin Oyunu",
@@ -50,19 +50,17 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Kim Bu Adam? - Futbolcu Tahmin Oyunu",
     description: "Transfer ve kariyer geçmişinden futbolcuyu bulma oyunu. Günün futbolcusunu çöz, futbol bilgini test et!",
-    images: ["/og-image.png?v=2"],
+    images: ["/og-image.png?v=3"],
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#14532d" },
-    { media: "(prefers-color-scheme: dark)", color: "#071f12" },
+    { media: "(prefers-color-scheme: light)", color: "#1b1a17" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1a17" },
   ],
 };
 
@@ -71,7 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="tr"
       suppressHydrationWarning
-      className={`${jakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${cut.variable} ${text.variable}`}
     >
       <head>
         <script
@@ -80,7 +78,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col font-sans bg-[#f8fafc] dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
+      <body>
         {children}
       </body>
     </html>
