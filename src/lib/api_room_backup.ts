@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
   if (!room) {
     return NextResponse.json(
       { error: "Oda bulunamadı" },
-      { status: 404, headers: NO_CACHE_HEADERS }
+      { status: 404, headers: { ...NO_CACHE_HEADERS, "X-Room-Store": multiplayerStore.storeFailure() || "ok" } }
     );
   }
 

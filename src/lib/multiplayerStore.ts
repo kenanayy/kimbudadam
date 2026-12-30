@@ -18,9 +18,40 @@ const memoryRooms = globalThis.__multiplayer_rooms;
  * Netlify Blobs Kalıcı Deposu (Tüm sunucu ve lambdalar arasında paylaşımlı)
  * Netlify ortamında otomatik çalışır, yerel geliştirmede sessizce RAM'e fallback yapar.
  */
+const STORE_TIMEOUT_MS = 4000;
+
+/** Depodan gelen son hata; sorun ararken yanıt başlığında görünür */
+let lastStoreFailure = "";
+
+/**
+ * Kütüphane hatalı isteği 5'er saniye arayla 5 kez yineler ve sunucu süresini doldurur.
+ * Burada kısa sürede bir kez yinelenir; yine olmazsa yinelenmeyen bir hata (424) döner,
+ * böylece loadRoom öbür okuma yoluna geçebilir.
+ */
+const quickFetch: typeof fetch = async (input, init) => {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let failure: string;
+    try {
+      const response = await fetch(input, {
+        ...init,
+        cache: "no-store",
+        signal: AbortSignal.timeout(STORE_TIMEOUT_MS),
+      });
+      if (response.status < 500 && response.status !== 429) return response;
+      failure = String(response.status);
+    } catch (error) {
+      failure = error instanceof Error ? error.name : "network";
+    }
+    lastStoreFailure = `${init?.method ?? "GET"} ${failure}`;
+    console.error("1v1 deposu:", lastStoreFailure);
+    if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+  return new Response(null, { status: 424 });
+};
+
 function getBlobStore() {
   try {
-    return getStore("multiplayer_rooms");
+    return getStore({ name: "multiplayer_rooms", fetch: quickFetch });
   } catch {
     return null;
   }
@@ -34,6 +65,9 @@ interface LoadedRoom {
 
 type SaveCondition = { onlyIfMatch: string } | { onlyIfNew: true } | undefined;
 
+/** "strong" okuma hata verdiyse bu ana kadar yalnızca "eventual" okunur */
+let skipStrongUntil = 0;
+
 /**
  * Odayı önce Netlify Blobs'tan, bulunamazsa yerel RAM'den getirir.
  * Varsayılan "eventual" okuma eski veri döndürebildiği için (kurulan oda diğer
@@ -45,7 +79,8 @@ async function loadRoom(code: string): Promise<LoadedRoom | null> {
 
   const store = getBlobStore();
   if (store) {
-    for (const consistency of ["strong", "eventual"] as const) {
+    const order = Date.now() < skipStrongUntil ? (["eventual"] as const) : (["strong", "eventual"] as const);
+    for (const consistency of order) {
       try {
         const entry = await store.getWithMetadata(cleanCode, { type: "json", consistency });
         if (entry?.data && typeof entry.data === "object" && "code" in entry.data) {
@@ -57,7 +92,8 @@ async function loadRoom(code: string): Promise<LoadedRoom | null> {
         }
         break; // Okuma başarılı ama oda yok
       } catch {
-        // Bu okuma türü desteklenmiyorsa sıradakini dene
+        // Bu okuma türü çalışmıyorsa sıradakini dene ve bir süre hiç deneme
+        if (consistency === "strong") skipStrongUntil = Date.now() + 5 * 60 * 1000;
       }
     }
   }
@@ -279,6 +315,8 @@ export function sanitizeRoomForClient(rawRoom: MultiplayerRoom, viewerId?: strin
 }
 
 export const multiplayerStore = {
+  storeFailure: () => lastStoreFailure,
+
   sanitizeRoomForClient,
 
   /**
