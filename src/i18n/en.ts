@@ -252,6 +252,21 @@ export const EN = {
     "Club names and badges are trademarks of their clubs. This game has no official link to any club.",
   "Commons'tan alınan {n} kulüp logosu": "{n} club logos from Commons",
 
+  // Şikayet formu
+  "Şikayet & Öneri": "Feedback",
+  "Konu": "Topic",
+  "Hata": "Bug",
+  "Yanlış futbolcu bilgisi": "Wrong player info",
+  "Öneri": "Suggestion",
+  "Diğer": "Other",
+  "Mesajın": "Your Message",
+  "Ne oldu? Futbolcuyla ilgiliyse adını da yaz.": "What happened? If it's about a player, include the name.",
+  "E-posta (yalnızca cevap istersen)": "Email (only if you'd like a reply)",
+  "Gönder": "Send",
+  "Gönderiliyor...": "Sending...",
+  "Mesajın ulaştı, teşekkürler!": "Message received, thank you!",
+  "Mesaj gönderilemedi. Biraz sonra tekrar dene.": "Your message wasn't sent. Please try again in a moment.",
+
   // 1v1
   "Oyuncu": "Player",
   "1. Oyuncu": "Player 1",

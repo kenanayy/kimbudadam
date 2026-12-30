@@ -12,6 +12,7 @@ import bar from "./MenuBar.module.css";
 import ui from "./ui.module.css";
 import s from "./MainMenu.module.css";
 import { ImageCredits } from "@/components/ImageCredits";
+import { FEEDBACK_URL, FeedbackDialog } from "@/components/FeedbackDialog";
 import { DialogShell } from "@/components/DialogShell";
 import { soundManager } from "@/utils/sound";
 
@@ -74,6 +75,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   const [showHowToPlay, setShowHowToPlay] = useState<boolean>(false);
 
   const [showCredits, setShowCredits] = useState(false);
+  const [showFeedback, setShowFeedback] = useState(false);
 
   const winRate =
     stats.gamesPlayed > 0
@@ -253,9 +255,13 @@ export const MainMenu: React.FC<MainMenuProps> = ({
 
       <footer className={s.footer}>
         <span>{t("Kim Bu Adam? • Transfer ve Kariyer Tahmin Oyunu")}</span>
+        {FEEDBACK_URL && (
+          <button type="button" onClick={() => setShowFeedback(true)}>{t("Şikayet & Öneri")}</button>
+        )}
         <button type="button" onClick={() => setShowCredits(true)}>{t("Görsel kaynakları")}</button>
       </footer>
 
+      {showFeedback && <FeedbackDialog onClose={() => setShowFeedback(false)} />}
       {showCredits && <ImageCredits onClose={() => setShowCredits(false)} />}
 
       {showHowToPlay && (

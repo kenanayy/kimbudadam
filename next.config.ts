@@ -10,6 +10,8 @@ const multiplayerEnabled =
 const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_MULTIPLAYER: multiplayerEnabled ? "1" : "0",
+    // Şikayet formu Netlify Forms'a gider; itch.io paketinde yoktur
+    NEXT_PUBLIC_FEEDBACK_URL: isItchExport ? "" : "/__forms.html",
   },
   // "*.server.ts" uzantılı API dosyaları itch.io paketine dahil edilmez
   pageExtensions: isItchExport ? ["tsx", "ts"] : ["tsx", "ts", "server.ts"],

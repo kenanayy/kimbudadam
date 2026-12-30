@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Forms</title>
+<!-- Netlify formu bu dosyadan tanır; alan adları FeedbackDialog.tsx ile aynı olmalı -->
+<form name="feedback" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="hidden" name="form-name" value="feedback">
+  <input type="hidden" name="subject" value="Kim Bu Adam: yeni şikayet (%{submissionId})">
+  <input name="bot-field">
+  <select name="topic"><option>Hata</option><option>Yanlış futbolcu bilgisi</option><option>Öneri</option><option>Diğer</option></select>
+  <textarea name="message"></textarea>
+  <input type="email" name="email">
+  <input type="hidden" name="language">
+</form>

@@ -47,3 +47,10 @@ Oyun Türkçe ve İngilizcedir; ilk açılışta İngilizcedir. Üst çubuktaki 
 - `src/i18n/en.ts`: arayüz metinleri. Yeni bir metin eklerken Türkçesini `t("...")` içine yaz, İngilizcesini bu dosyaya ekle.
 - `src/i18n/data.ts`: ülke, mevki, kulüp adları ve 1v1 sunucu mesajları.
 - `src/data/hints.en.ts`: futbolcu ipuçları. Yeni futbolcu eklerken buraya da ekle.
+
+## Şikayet formu
+
+Menünün altındaki "Şikayet & Öneri" formu Netlify Forms'a gider (`src/components/FeedbackDialog.tsx`, tanımı `public/__forms.html`). Mail adresi kodda yoktur; Netlify'da bir kez ayarlanır:
+
+1. **Forms > Enable form detection**, sonra siteyi yeniden yayınla.
+2. **Configuration > Notifications > Form submission notifications > Add notification > Email notification**, mail adresini yaz.
